@@ -1,0 +1,38 @@
+# Official Bstack skill categories
+categories:
+  - id: core
+    name: Core
+    path: skills/core
+    priority: 1
+    status: active-empty
+    description: Shared capabilities and future system-level orchestration.
+  - id: engineering
+    name: Engineering
+    path: skills/engineering
+    priority: 2
+    status: active
+    description: Software architecture, debugging, implementation, testing, performance, and reliability.
+  - id: orchestration
+    name: Orchestration
+    path: skills/orchestration
+    priority: 3
+    status: active
+    description: Multi-agent coordination, model selection, delegation, parallel execution, and workflow management.
+  - id: design
+    name: Design
+    path: skills/design
+    priority: 4
+    status: active
+    description: UI/UX, visual consistency, design systems, accessibility, and interface evaluation.
+  - id: security
+    name: Security
+    path: skills/security
+    priority: 5
+    status: active-empty
+    description: Security reviews, threat analysis, secure coding, secrets management, and vulnerability assessment.
+  - id: product
+    name: Product
+    path: skills/product
+    priority: 6
+    status: active-empty
+    description: Product strategy, requirements, prioritization, user experience, and product validation.

@@ -1,0 +1,39 @@
+# Supported platform installation targets
+# Paths verified against official documentation and local environment checks on 2026-12-27.
+platforms:
+  - id: cursor
+    name: Cursor
+    adapter_manifest: adapters/cursor/adapter.json
+    user_skills_path: ~/.cursor/skills
+    project_skills_path: .cursor/skills
+    format: agentskills-dir
+    supports_nested_categories: false
+    supports_symlinks: true
+    status: supported
+  - id: claude-code
+    name: Claude Code
+    adapter_manifest: adapters/claude-code/adapter.json
+    user_skills_path: ~/.claude/skills
+    project_skills_path: .claude/skills
+    format: agentskills-dir
+    supports_nested_categories: false
+    supports_symlinks: true
+    status: supported
+  - id: codex
+    name: OpenAI Codex
+    adapter_manifest: adapters/codex/adapter.json
+    user_skills_path: ~/.codex/skills
+    project_skills_path: .agents/skills
+    format: agentskills-dir
+    supports_nested_categories: false
+    supports_symlinks: true
+    status: supported
+  - id: antigravity
+    name: Google Antigravity
+    adapter_manifest: adapters/antigravity/adapter.json
+    user_skills_path: ~/.gemini/config/skills
+    project_skills_path: .agents/skills
+    format: agentskills-dir
+    supports_nested_categories: false
+    supports_symlinks: true
+    status: supported

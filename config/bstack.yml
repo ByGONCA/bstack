@@ -1,0 +1,16 @@
+# Bstack global configuration
+name: Bstack
+version: "0.4.0"
+phase: active-skills
+spec: agentskills-v1
+spec_url: https://agentskills.io/specification
+canonical_skills_dir: skills
+templates_dir: templates
+evaluations_dir: evaluations
+adapters_dir: adapters
+brain_dir: brain
+integrations_file: integrations/external-skills.yml
+default_install_mode: copy
+allow_symlink_mode: true
+state_file_name: .bstack-manifest.json
+main_development_model: Gemini Helium (Medium)

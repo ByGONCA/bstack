@@ -1,0 +1,38 @@
+# Secrets and environment files
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+secrets/
+credentials.json
+
+# OS artifacts
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor / IDE local state
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Node / runtime caches
+node_modules/
+npm-debug.log*
+*.log
+
+# Obsidian local workspace state (keep app.json)
+brain/.obsidian/workspace.json
+brain/.obsidian/workspace-mobile.json
+brain/.obsidian/cache
+brain/.obsidian/hotkeys.json
+brain/.obsidian/graph.json
+
+# Local evaluation outputs and install reports
+evaluations/results/*.local.*
+.bstack-install-report*.json
+.bstack-state/
+tmp/

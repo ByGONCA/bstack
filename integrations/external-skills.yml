@@ -1,0 +1,185 @@
+# External skills registry (separate from native Bstack skills).
+# Status values are based on read-only local directory inspection on 2026-12-27.
+# Do NOT copy, rewrite, rename, delete, or merge external skills into skills/.
+
+external_skills:
+  - id: poteto-mode
+    external_source: poteto/pstack (local install)
+    original_name: poteto-mode
+    description: Primary engineering methodology skill for concise responses, deliberate subagents, simple code, and verified work.
+    category: orchestration
+    version_or_commit: unknown-local
+    license: verify-upstream
+    local_install_status: installed-antigravity
+    local_path: ~/.gemini/config/skills/poteto-mode
+    compatibility_status: compatible-agentskills-frontmatter
+  - id: setup-pstack
+    external_source: poteto/pstack (local install)
+    original_name: setup-pstack
+    description: Configures per-role model choices and reasoning budget for pstack skills in Cursor.
+    category: orchestration
+    version_or_commit: unknown-local
+    license: verify-upstream
+    local_install_status: installed-antigravity
+    local_path: ~/.gemini/config/skills/setup-pstack
+    compatibility_status: partial-cursor-oriented-rule-path
+  - id: architect
+    external_source: poteto/pstack (local install)
+    original_name: architect
+    description: System design and architectural planning skill from the pstack ecosystem.
+    category: engineering
+    version_or_commit: unknown-local
+    license: verify-upstream
+    local_install_status: installed-antigravity-and-claude
+    local_path: ~/.gemini/config/skills/architect
+    compatibility_status: unverified-full-runtime
+  - id: arena
+    external_source: poteto/pstack (local install)
+    original_name: arena
+    description: Multi-runner comparison and cross-judging workflow from the pstack ecosystem.
+    category: orchestration
+    version_or_commit: unknown-local
+    license: verify-upstream
+    local_install_status: installed-antigravity-and-claude
+    local_path: ~/.gemini/config/skills/arena
+    compatibility_status: unverified-full-runtime
+  - id: interrogate
+    external_source: poteto/pstack (local install)
+    original_name: interrogate
+    description: Multi-reviewer design critique and adversarial interrogation workflow.
+    category: engineering
+    version_or_commit: unknown-local
+    license: verify-upstream
+    local_install_status: installed-antigravity
+    local_path: ~/.gemini/config/skills/interrogate
+    compatibility_status: unverified-full-runtime
+  - id: debug
+    external_source: poteto/pstack (local install)
+    original_name: debug
+    description: Root-cause debugging workflow from the pstack ecosystem.
+    category: engineering
+    version_or_commit: unknown-local
+    license: verify-upstream
+    local_install_status: installed-antigravity
+    local_path: ~/.gemini/config/skills/debug
+    compatibility_status: unverified-full-runtime
+  - id: check
+    external_source: poteto/pstack (local install)
+    original_name: check
+    description: Change verification and fresh-model review workflow.
+    category: engineering
+    version_or_commit: unknown-local
+    license: verify-upstream
+    local_install_status: installed-antigravity-and-claude
+    local_path: ~/.gemini/config/skills/check
+    compatibility_status: unverified-full-runtime
+  - id: develop
+    external_source: poteto/pstack (local install)
+    original_name: develop
+    description: Feature implementation workflow from an approved design.
+    category: engineering
+    version_or_commit: unknown-local
+    license: verify-upstream
+    local_install_status: installed-antigravity
+    local_path: ~/.gemini/config/skills/develop
+    compatibility_status: unverified-full-runtime
+  - id: test
+    external_source: poteto/pstack (local install)
+    original_name: test
+    description: Test suite authoring workflow targeting uncommitted changes.
+    category: engineering
+    version_or_commit: unknown-local
+    license: verify-upstream
+    local_install_status: installed-antigravity
+    local_path: ~/.gemini/config/skills/test
+    compatibility_status: unverified-full-runtime
+  - id: document
+    external_source: poteto/pstack (local install)
+    original_name: document
+    description: Human-facing prose generation for PRs, changelogs, release notes, and postmortems.
+    category: product
+    version_or_commit: unknown-local
+    license: verify-upstream
+    local_install_status: installed-antigravity
+    local_path: ~/.gemini/config/skills/document
+    compatibility_status: unverified-full-runtime
+  - id: scope
+    external_source: poteto/pstack (local install)
+    original_name: scope
+    description: Product scoping and living scope maintenance workflow.
+    category: product
+    version_or_commit: unknown-local
+    license: verify-upstream
+    local_install_status: installed-antigravity
+    local_path: ~/.gemini/config/skills/scope
+    compatibility_status: unverified-full-runtime
+  - id: sync
+    external_source: poteto/pstack (local install)
+    original_name: sync
+    description: Keeps AGENTS.md, scope, and stale specs synchronized after changes.
+    category: core
+    version_or_commit: unknown-local
+    license: verify-upstream
+    local_install_status: installed-antigravity
+    local_path: ~/.gemini/config/skills/sync
+    compatibility_status: unverified-full-runtime
+  - id: audit
+    external_source: poteto/pstack (local install)
+    original_name: audit
+    description: Bootstraps project context and AGENTS.md files.
+    category: engineering
+    version_or_commit: unknown-local
+    license: verify-upstream
+    local_install_status: installed-antigravity-and-claude
+    local_path: ~/.gemini/config/skills/audit
+    compatibility_status: unverified-full-runtime
+  - id: swarm
+    external_source: poteto/pstack (local install)
+    original_name: swarm
+    description: Multi-agent swarm coordination workflow.
+    category: orchestration
+    version_or_commit: unknown-local
+    license: verify-upstream
+    local_install_status: installed-antigravity
+    local_path: ~/.gemini/config/skills/swarm
+    compatibility_status: unverified-full-runtime
+  - id: how
+    external_source: poteto/pstack (local install)
+    original_name: how
+    description: Explains how code or systems work.
+    category: engineering
+    version_or_commit: unknown-local
+    license: verify-upstream
+    local_install_status: installed-antigravity
+    local_path: ~/.gemini/config/skills/how
+    compatibility_status: unverified-full-runtime
+  - id: why
+    external_source: poteto/pstack (local install)
+    original_name: why
+    description: Investigates why a system or decision behaves the way it does.
+    category: engineering
+    version_or_commit: unknown-local
+    license: verify-upstream
+    local_install_status: installed-antigravity
+    local_path: ~/.gemini/config/skills/why
+    compatibility_status: unverified-full-runtime
+  - id: reflect
+    external_source: poteto/pstack (local install)
+    original_name: reflect
+    description: Retrospective reflection workflow from the pstack ecosystem.
+    category: orchestration
+    version_or_commit: unknown-local
+    license: verify-upstream
+    local_install_status: installed-antigravity
+    local_path: ~/.gemini/config/skills/reflect
+    compatibility_status: unverified-full-runtime
+  - id: poteto-help
+    external_source: poteto/pstack (local install)
+    original_name: poteto-help
+    description: Quick reference helper for the poteto/pstack ecosystem.
+    category: core
+    version_or_commit: unknown-local
+    license: verify-upstream
+    local_install_status: installed-antigravity
+    local_path: ~/.gemini/config/skills/poteto-help
+    compatibility_status: unverified-full-runtime

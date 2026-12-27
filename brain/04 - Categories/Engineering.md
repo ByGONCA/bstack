@@ -1,0 +1,46 @@
+---
+title: Engineering Category
+type: category
+category_id: engineering
+status: active
+---
+
+# Engineering
+
+- **Directory**: `skills/engineering/`
+- **Status**: Active (**6 implemented skills**)
+
+## Purpose
+Software architecture, debugging, implementation, testing, performance, and reliability.
+
+## Scope & Responsibilities
+- System and module architecture.
+- Root-cause debugging and diagnostics.
+- Feature implementation and refactoring.
+- Automated testing strategies.
+- Performance optimization and reliability engineering.
+
+## Boundaries (Out of Scope)
+- Multi-agent fan-out and model selection (→ [[Orchestration]]).
+- Visual polish, design tokens, and UI aesthetics (→ [[Design]]).
+- Security threat modeling and OWASP audits (→ [[Security]]).
+- Product prioritization and requirements framing (→ [[Product]]).
+
+## Examples of Future Capabilities *(planned, not implemented)*
+- Architecture review workflow.
+- Root-cause debugging checklist.
+- Behavioral test authoring guide.
+- Performance profiling workflow.
+
+## Related Categories
+[[Core]] · [[Orchestration]] · [[Security]] · [[Categories Index]]
+
+## Existing Skills
+- `obsidian-vault-architect` — Obsidian vault architecture, explicit routing, L0–L3 context engineering, hybrid graph, and Global/Project isolation.
+- `obsidian-knowledge-extractor` — Task-to-knowledge capture with provenance and minimal file creation.
+- `obsidian-context-engineering` — Progressive L0–L3 retrieval and compact Context Brief assembly.
+- `obsidian-graph-engine` — Semantic relationships, typed YAML edges, dependency/impact analysis, and maps.
+- `obsidian-vault-auditor` — Independent 7-dimension audit, severity classification, and post-change verification.
+- `responsive-layout-architect` — Pre-code viewport × app-shell matrix, container-query sidebar sync, extreme content resilience, and Real App Wiring Gate (no fake HTML-only components).
+
+Track all native skills in [[Skill Registry]].

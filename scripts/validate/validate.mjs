@@ -1,0 +1,287 @@
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { parseYaml } from "../lib/yaml-lite.mjs";
+import { exists, isDirectory, listFilesRecursive, readJson } from "../lib/fs-utils.mjs";
+import { parseFrontmatter, validateSkillFrontmatter } from "../lib/frontmatter.mjs";
+import { DEFAULT_REPO_ROOT, discoverSkills } from "../lib/config.mjs";
+
+const REQUIRED_PATHS = [
+  "README.md",
+  "AGENTS.md",
+  "CHANGELOG.md",
+  "LICENSE",
+  ".gitignore",
+  "core/PRINCIPLES.md",
+  "core/ROUTING.md",
+  "core/QUALITY-STANDARDS.md",
+  "core/ARCHITECTURE.md",
+  "config/bstack.yml",
+  "config/categories.yml",
+  "config/platforms.yml",
+  "integrations/external-skills.yml",
+  "templates/SKILL-TEMPLATE.md",
+  "templates/SKILL-README-TEMPLATE.md",
+  "templates/EVALUATION-TEMPLATE.md",
+  "docs/ARCHITECTURE.md",
+  "docs/CONTRIBUTING.md",
+  "docs/INSTALLATION.md",
+  "docs/COMPATIBILITY.md",
+  "docs/SKILL-AUTHORING.md",
+  "brain/Home.md",
+  "brain/README.md",
+  "evaluations/datasets",
+  "evaluations/test-cases",
+  "evaluations/baselines",
+  "evaluations/results",
+];
+
+function stripCodeBlocksAndInlineCode(markdown) {
+  return markdown
+    .replace(/```[\s\S]*?```/g, "")
+    .replace(/`[^`\r\n]*`/g, "");
+}
+
+function collectObsidianNotes(brainDir) {
+  const files = listFilesRecursive(brainDir).filter((f) => f.endsWith(".md"));
+  const byBasename = new Map();
+  const byRelNoExt = new Map();
+  for (const rel of files) {
+    const noExt = rel.slice(0, -3);
+    const base = path.posix.basename(noExt);
+    byRelNoExt.set(noExt.toLowerCase(), rel);
+    if (!byBasename.has(base.toLowerCase())) {
+      byBasename.set(base.toLowerCase(), []);
+    }
+    byBasename.get(base.toLowerCase()).push(rel);
+  }
+  return { files, byBasename, byRelNoExt };
+}
+
+export function runValidation(repoRoot = DEFAULT_REPO_ROOT) {
+  const errors = [];
+  const warnings = [];
+  const checks = [];
+
+  // 1. Required repository paths
+  for (const rel of REQUIRED_PATHS) {
+    if (!exists(path.join(repoRoot, rel))) {
+      errors.push(`Missing required path: ${rel}`);
+    }
+  }
+  checks.push("repository-structure");
+
+  // 2. Parse YAML configs
+  let bstack = null;
+  let categories = [];
+  let platforms = [];
+
+  try {
+    bstack = parseYaml(fs.readFileSync(path.join(repoRoot, "config", "bstack.yml"), "utf8"));
+    if (!bstack.name || !bstack.version || !bstack.canonical_skills_dir) {
+      errors.push("config/bstack.yml is missing required fields (name, version, canonical_skills_dir).");
+    }
+  } catch (err) {
+    errors.push(`Failed to parse config/bstack.yml: ${err.message}`);
+  }
+
+  try {
+    const catData = parseYaml(fs.readFileSync(path.join(repoRoot, "config", "categories.yml"), "utf8"));
+    if (!Array.isArray(catData.categories) || catData.categories.length === 0) {
+      errors.push("config/categories.yml must define a non-empty 'categories' list.");
+    } else {
+      categories = catData.categories;
+      const seenCatIds = new Set();
+      for (const cat of categories) {
+        if (!cat.id || !cat.name || !cat.path) {
+          errors.push(`Invalid category entry in config/categories.yml: ${JSON.stringify(cat)}`);
+          continue;
+        }
+        if (seenCatIds.has(cat.id)) {
+          errors.push(`Duplicate category id in config/categories.yml: ${cat.id}`);
+        }
+        seenCatIds.add(cat.id);
+        if (!isDirectory(path.join(repoRoot, cat.path))) {
+          errors.push(`Category directory missing: ${cat.path}`);
+        }
+      }
+    }
+  } catch (err) {
+    errors.push(`Failed to parse config/categories.yml: ${err.message}`);
+  }
+
+  try {
+    const platData = parseYaml(fs.readFileSync(path.join(repoRoot, "config", "platforms.yml"), "utf8"));
+    if (!Array.isArray(platData.platforms) || platData.platforms.length === 0) {
+      errors.push("config/platforms.yml must define a non-empty 'platforms' list.");
+    } else {
+      platforms = platData.platforms;
+      const seenPlatIds = new Set();
+      for (const plat of platforms) {
+        if (!plat.id || !plat.adapter_manifest || !plat.user_skills_path || !plat.project_skills_path) {
+          errors.push(`Invalid platform entry in config/platforms.yml: ${JSON.stringify(plat)}`);
+          continue;
+        }
+        if (seenPlatIds.has(plat.id)) {
+          errors.push(`Duplicate platform id in config/platforms.yml: ${plat.id}`);
+        }
+        seenPlatIds.add(plat.id);
+        const manifestFull = path.join(repoRoot, plat.adapter_manifest);
+        if (!exists(manifestFull)) {
+          errors.push(`Adapter manifest missing for platform "${plat.id}": ${plat.adapter_manifest}`);
+        } else {
+          try {
+            const manifest = readJson(manifestFull);
+            if (manifest.id !== plat.id) {
+              errors.push(`Adapter manifest id "${manifest.id}" does not match platform id "${plat.id}" in ${plat.adapter_manifest}.`);
+            }
+          } catch (err) {
+            errors.push(`Invalid JSON in adapter manifest ${plat.adapter_manifest}: ${err.message}`);
+          }
+        }
+      }
+    }
+  } catch (err) {
+    errors.push(`Failed to parse config/platforms.yml: ${err.message}`);
+  }
+
+  try {
+    const extData = parseYaml(fs.readFileSync(path.join(repoRoot, "integrations", "external-skills.yml"), "utf8"));
+    if (!Array.isArray(extData.external_skills)) {
+      errors.push("integrations/external-skills.yml must define an 'external_skills' list.");
+    } else {
+      const seenExt = new Set();
+      for (const ext of extData.external_skills) {
+        if (!ext.id || !ext.external_source || !ext.original_name || !ext.local_install_status) {
+          errors.push(`Invalid external skill entry in integrations/external-skills.yml: ${JSON.stringify(ext)}`);
+          continue;
+        }
+        if (seenExt.has(ext.id)) {
+          errors.push(`Duplicate external skill id: ${ext.id}`);
+        }
+        seenExt.add(ext.id);
+      }
+    }
+  } catch (err) {
+    errors.push(`Failed to parse integrations/external-skills.yml: ${err.message}`);
+  }
+  checks.push("config-and-adapters");
+
+  // 3. Validate SKILL-TEMPLATE.md
+  const templatePath = path.join(repoRoot, "templates", "SKILL-TEMPLATE.md");
+  if (exists(templatePath)) {
+    const parsed = parseFrontmatter(fs.readFileSync(templatePath, "utf8"));
+    if (parsed.error) {
+      errors.push(`templates/SKILL-TEMPLATE.md: ${parsed.error}`);
+    } else {
+      const fmRes = validateSkillFrontmatter(parsed.data, null, { allowPlaceholder: true });
+      for (const e of fmRes.errors) errors.push(`templates/SKILL-TEMPLATE.md: ${e}`);
+      for (const w of fmRes.warnings) warnings.push(`templates/SKILL-TEMPLATE.md: ${w}`);
+    }
+  }
+  checks.push("skill-template");
+
+  // 4. Validate any canonical skills under skills/<category>/<skill-name>/
+  const skills = discoverSkills(repoRoot, categories);
+  const seenSkillNames = new Map();
+  for (const skill of skills) {
+    if (!skill.hasSkillMd) {
+      errors.push(`Skill directory missing SKILL.md: skills/${skill.category}/${skill.dirName}`);
+      continue;
+    }
+    if (skill.frontmatter.error) {
+      errors.push(`skills/${skill.category}/${skill.dirName}/SKILL.md: ${skill.frontmatter.error}`);
+      continue;
+    }
+    const fmRes = validateSkillFrontmatter(skill.frontmatter.data, skill.dirName);
+    for (const e of fmRes.errors) errors.push(`skills/${skill.category}/${skill.dirName}/SKILL.md: ${e}`);
+    for (const w of fmRes.warnings) warnings.push(`skills/${skill.category}/${skill.dirName}/SKILL.md: ${w}`);
+
+    if (skill.frontmatter.data?.name) {
+      const name = skill.frontmatter.data.name;
+      if (seenSkillNames.has(name)) {
+        errors.push(`Duplicate skill name "${name}" found in both "${seenSkillNames.get(name)}" and "${skill.category}/${skill.dirName}".`);
+      } else {
+        seenSkillNames.set(name, `${skill.category}/${skill.dirName}`);
+      }
+    }
+  }
+  checks.push("native-skills");
+
+  // 5. Validate Obsidian Vault internal [[wikilinks]]
+  const brainDir = path.join(repoRoot, "brain");
+  let brokenLinks = 0;
+  let totalLinks = 0;
+  if (isDirectory(brainDir)) {
+    const notes = collectObsidianNotes(brainDir);
+    for (const rel of notes.files) {
+      const full = path.join(brainDir, rel);
+      const raw = stripCodeBlocksAndInlineCode(fs.readFileSync(full, "utf8"));
+      const re = /\[\[([^\]]+)\]\]/g;
+      let match;
+      while ((match = re.exec(raw)) !== null) {
+        totalLinks++;
+        const targetRaw = match[1].split("|")[0].split("#")[0].trim();
+        if (!targetRaw) continue;
+        const normalized = targetRaw.replace(/\\/g, "/").replace(/\.md$/i, "").toLowerCase();
+        const foundExact = notes.byRelNoExt.has(normalized);
+        const foundBase = !normalized.includes("/") && notes.byBasename.has(normalized);
+        if (!foundExact && !foundBase) {
+          brokenLinks++;
+          errors.push(`Broken Obsidian wikilink in brain/${rel}: [[${match[1]}]]`);
+        }
+      }
+    }
+  }
+  checks.push("obsidian-wikilinks");
+
+  return {
+    ok: errors.length === 0,
+    repoRoot,
+    checks,
+    stats: {
+      categories: categories.length,
+      platforms: platforms.length,
+      nativeSkills: skills.length,
+      obsidianLinksChecked: totalLinks,
+      brokenObsidianLinks: brokenLinks,
+    },
+    errors,
+    warnings,
+  };
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const args = process.argv.slice(2);
+  let repoRoot = DEFAULT_REPO_ROOT;
+  let json = false;
+  for (let i = 0; i < args.length; i++) {
+    if (args[i] === "--repo-root") {
+      if (i + 1 >= args.length) {
+        console.error("Missing value for --repo-root");
+        process.exit(1);
+      }
+      repoRoot = path.resolve(args[++i]);
+    } else if (args[i] === "--json") json = true;
+  }
+
+  const result = runValidation(repoRoot);
+  if (json) {
+    console.log(JSON.stringify(result, null, 2));
+  } else {
+    console.log(`Bstack validation: ${result.ok ? "PASS" : "FAIL"}`);
+    console.log(`Checks: ${result.checks.join(", ")}`);
+    console.log(
+      `Stats: categories=${result.stats.categories}, platforms=${result.stats.platforms}, nativeSkills=${result.stats.nativeSkills}, obsidianLinks=${result.stats.obsidianLinksChecked}, brokenLinks=${result.stats.brokenObsidianLinks}`
+    );
+    if (result.warnings.length > 0) {
+      console.log(`\nWarnings (${result.warnings.length}):`);
+      for (const w of result.warnings) console.log(`  - ${w}`);
+    }
+    if (result.errors.length > 0) {
+      console.log(`\nErrors (${result.errors.length}):`);
+      for (const e of result.errors) console.log(`  - ${e}`);
+    }
+  }
+  process.exit(result.ok ? 0 : 1);
+}

@@ -1,0 +1,15 @@
+{
+  "id": "cursor",
+  "name": "Cursor",
+  "format": "agentskills-dir",
+  "userSkillsPath": "~/.cursor/skills",
+  "projectSkillsPath": ".cursor/skills",
+  "alternativeProjectPaths": [".claude/skills", ".codex/skills"],
+  "supportsNestedCategories": false,
+  "supportsSymlinks": true,
+  "supportsManualSlashInvocation": true,
+  "supportedFrontmatterFields": ["name", "description", "license", "compatibility", "metadata"],
+  "experimentalFrontmatterFields": ["allowed-tools"],
+  "protectedEntries": [],
+  "notes": "Cursor scans .cursor/skills (and cross-client .claude/skills and .codex/skills). Rules in .cursor/rules/*.mdc are separate from Agent Skills."
+}

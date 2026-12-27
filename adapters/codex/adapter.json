@@ -1,0 +1,15 @@
+{
+  "id": "codex",
+  "name": "OpenAI Codex",
+  "format": "agentskills-dir",
+  "userSkillsPath": "~/.codex/skills",
+  "projectSkillsPath": ".agents/skills",
+  "alternativeProjectPaths": [".codex/skills"],
+  "supportsNestedCategories": false,
+  "supportsSymlinks": true,
+  "supportsManualSlashInvocation": false,
+  "supportedFrontmatterFields": ["name", "description", "license", "compatibility", "metadata"],
+  "experimentalFrontmatterFields": ["allowed-tools"],
+  "protectedEntries": [".system"],
+  "notes": "Uses progressive disclosure. Never modify or delete ~/.codex/skills/.system."
+}

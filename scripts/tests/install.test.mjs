@@ -1,0 +1,119 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { runInstall } from "../install/install.mjs";
+
+function makeTempDir(prefix) {
+  return fs.mkdtempSync(path.join(os.tmpdir(), prefix));
+}
+
+function createFixtureRepo() {
+  const root = makeTempDir("bstack-repo-");
+  fs.mkdirSync(path.join(root, "config"), { recursive: true });
+  fs.mkdirSync(path.join(root, "adapters", "cursor"), { recursive: true });
+  fs.mkdirSync(path.join(root, "skills", "engineering", "demo-skill"), { recursive: true });
+  fs.mkdirSync(path.join(root, "skills", "security", "sec-check"), { recursive: true });
+
+  fs.writeFileSync(
+    path.join(root, "config", "bstack.yml"),
+    `name: Bstack\nversion: "0.1.0"\ncanonical_skills_dir: skills\nstate_file_name: .bstack-manifest.json\n`
+  );
+  fs.writeFileSync(
+    path.join(root, "config", "categories.yml"),
+    `categories:\n  - id: engineering\n    name: Engineering\n    path: skills/engineering\n  - id: security\n    name: Security\n    path: skills/security\n`
+  );
+  fs.writeFileSync(
+    path.join(root, "config", "platforms.yml"),
+    `platforms:\n  - id: cursor\n    name: Cursor\n    adapter_manifest: adapters/cursor/adapter.json\n    user_skills_path: ~/.cursor/skills\n    project_skills_path: .cursor/skills\n`
+  );
+  fs.writeFileSync(
+    path.join(root, "adapters", "cursor", "adapter.json"),
+    JSON.stringify({
+      id: "cursor",
+      name: "Cursor",
+      experimentalFrontmatterFields: ["allowed-tools"],
+      protectedEntries: [".system"],
+    })
+  );
+  fs.writeFileSync(
+    path.join(root, "skills", "engineering", "demo-skill", "SKILL.md"),
+    `---\nname: demo-skill\ndescription: Demo engineering skill for automated tests.\n---\n\n# Demo v1\n`
+  );
+  fs.writeFileSync(
+    path.join(root, "skills", "security", "sec-check", "SKILL.md"),
+    `---\nname: sec-check\ndescription: Demo security check skill.\nallowed-tools: Bash\n---\n\n# Sec Check\n`
+  );
+
+  return root;
+}
+
+test("dry-run install reports planned actions without writing files", () => {
+  const repo = createFixtureRepo();
+  const dest = makeTempDir("bstack-dest-");
+  try {
+    const report = runInstall({ repoRoot: repo, platform: "cursor", dest, dryRun: true });
+    assert.equal(report.platforms[0].installed.length, 2);
+    assert.equal(fs.existsSync(path.join(dest, "demo-skill")), false);
+    assert.equal(fs.existsSync(path.join(dest, ".bstack-manifest.json")), false);
+  } finally {
+    fs.rmSync(repo, { recursive: true, force: true });
+    fs.rmSync(dest, { recursive: true, force: true });
+  }
+});
+
+test("copy install installs selected category, flags experimental feature, and leaves unrelated files intact", () => {
+  const repo = createFixtureRepo();
+  const dest = makeTempDir("bstack-dest-");
+  const userFile = path.join(dest, "my-custom-skill", "SKILL.md");
+  fs.mkdirSync(path.dirname(userFile), { recursive: true });
+  fs.writeFileSync(userFile, "# Keep me\n");
+
+  try {
+    const report = runInstall({ repoRoot: repo, platform: "cursor", dest, category: "security" });
+    assert.deepEqual(report.platforms[0].installed, ["sec-check"]);
+    assert.equal(report.platforms[0].unsupported.length, 1);
+    assert.equal(report.platforms[0].unsupported[0].feature, "allowed-tools");
+    assert.equal(fs.existsSync(path.join(dest, "sec-check", "SKILL.md")), true);
+    assert.equal(fs.existsSync(path.join(dest, "demo-skill")), false);
+    assert.equal(fs.readFileSync(userFile, "utf8"), "# Keep me\n");
+  } finally {
+    fs.rmSync(repo, { recursive: true, force: true });
+    fs.rmSync(dest, { recursive: true, force: true });
+  }
+});
+
+test("sync updates unmodified installed files and refuses to overwrite locally edited files", () => {
+  const repo = createFixtureRepo();
+  const dest = makeTempDir("bstack-dest-");
+  try {
+    // Initial install
+    const initial = runInstall({ repoRoot: repo, platform: "cursor", dest });
+    assert.deepEqual(initial.platforms[0].installed.sort(), ["demo-skill", "sec-check"]);
+
+    // Second run is idempotent
+    const second = runInstall({ repoRoot: repo, platform: "cursor", dest, syncOnly: true });
+    assert.deepEqual(second.platforms[0].unchanged.sort(), ["demo-skill", "sec-check"]);
+
+    // Update canonical demo-skill (destination untouched -> should update)
+    const demoSrc = path.join(repo, "skills", "engineering", "demo-skill", "SKILL.md");
+    fs.writeFileSync(demoSrc, `---\nname: demo-skill\ndescription: Demo engineering skill v2.\n---\n\n# Demo v2\n`);
+
+    // Update canonical sec-check AND simulate local user edit at destination -> should conflict and skip
+    const secSrc = path.join(repo, "skills", "security", "sec-check", "SKILL.md");
+    fs.writeFileSync(secSrc, `---\nname: sec-check\ndescription: Demo security check v2.\n---\n\n# Sec v2\n`);
+    const secDest = path.join(dest, "sec-check", "SKILL.md");
+    fs.writeFileSync(secDest, "# Local user modification\n");
+
+    const synced = runInstall({ repoRoot: repo, platform: "cursor", dest, syncOnly: true });
+    assert.deepEqual(synced.platforms[0].updated, ["demo-skill"]);
+    assert.equal(synced.platforms[0].skippedConflict.length, 1);
+    assert.equal(synced.platforms[0].skippedConflict[0].skill, "sec-check");
+    assert.match(fs.readFileSync(path.join(dest, "demo-skill", "SKILL.md"), "utf8"), /Demo v2/);
+    assert.equal(fs.readFileSync(secDest, "utf8"), "# Local user modification\n");
+  } finally {
+    fs.rmSync(repo, { recursive: true, force: true });
+    fs.rmSync(dest, { recursive: true, force: true });
+  }
+});

@@ -1,0 +1,15 @@
+{
+  "id": "antigravity",
+  "name": "Google Antigravity",
+  "format": "agentskills-dir",
+  "userSkillsPath": "~/.gemini/config/skills",
+  "projectSkillsPath": ".agents/skills",
+  "alternativeProjectPaths": [".gemini/antigravity/skills", ".gemini/skills"],
+  "supportsNestedCategories": false,
+  "supportsSymlinks": true,
+  "supportsManualSlashInvocation": true,
+  "supportedFrontmatterFields": ["name", "description", "license", "compatibility", "metadata"],
+  "experimentalFrontmatterFields": ["allowed-tools"],
+  "protectedEntries": [],
+  "notes": "Local machine inspection (2026-12-27) verified ~/.gemini/config/skills exists and holds active skills while ~/.gemini/antigravity/skills does not exist. Use --dest to override."
+}

@@ -1,0 +1,69 @@
+# Bstack
+
+Bstack is a public, open-source, multi-platform AI skills ecosystem designed around the open [Agent Skills specification](https://agentskills.io/specification).
+
+Current version: **`0.4.0`** (`active-skills` phase). Includes the **7-skill Obsidian Knowledge Engineering family** across `skills/engineering/` (5), `skills/design/` (1), and `skills/orchestration/` (1), plus platform adapters, install/sync/validate tooling, and the Obsidian knowledge vault (`brain/`).
+
+## Supported Platforms
+
+Canonical skills live once under `skills/<category>/<skill-name>/SKILL.md`. Platform adapters install and synchronize copies to:
+
+| Platform | User Path | Project Path |
+|---|---|---|
+| Cursor | `~/.cursor/skills` | `.cursor/skills` |
+| Claude Code | `~/.claude/skills` | `.claude/skills` |
+| OpenAI Codex | `~/.codex/skills` | `.agents/skills` (also `.codex/skills`) |
+| Google Antigravity | `~/.gemini/config/skills` (local install path; see `docs/COMPATIBILITY.md`) | `.agents/skills` |
+
+## Repository Layout
+
+- `core/` — Shared engineering principles, routing conventions, quality standards, and architecture summary.
+- `skills/` — Canonical category directories (`core`, `engineering`, `orchestration`, `design`, `security`, `product`). Ready for user-authored skills.
+- `templates/` — Authoring templates for `SKILL.md`, skill READMEs, and evaluations.
+- `evaluations/` — Scaffolding for datasets, test cases, baselines, and results.
+- `adapters/` — Isolated platform manifests and adapter documentation.
+- `scripts/` — Zero-dependency Node.js (`.mjs`) scripts for install, sync, validation, evaluation scaffolding, and automated tests.
+- `integrations/` — Registry for external skills (including Poteto/pstack) kept separate from native Bstack skills.
+- `config/` — Machine-readable YAML configuration (`bstack.yml`, `categories.yml`, `platforms.yml`).
+- `brain/` — Directly openable Obsidian Vault acting as Bstack's architectural memory and knowledge brain.
+- `docs/` — Technical repository documentation aligned with the implementation.
+
+## Installing via `npx skills` (GitHub Registry)
+
+Once pushed to the public GitHub repository (`ByGONCA/bstack`), anyone can install Bstack skills with the [Vercel Labs `skills` CLI](https://github.com/vercel-labs/skills):
+
+```powershell
+# Interactive list of all discovered skills
+npx skills add ByGONCA/bstack
+
+# Install one specific skill
+npx skills add ByGONCA/bstack --skill <skill-name>
+```
+
+*(Note: `skills/` currently contains the 7-skill Obsidian Knowledge Engineering family in `0.4.0`: 5 in `engineering/`, 1 in `design/`, and 1 in `orchestration/`. `templates/SKILL-TEMPLATE.md` is a template, not an installable skill.)*
+
+## Quick Commands (Windows PowerShell / macOS / Linux)
+
+Requires Node.js >= 20 (verified on Node.js 24.21.0). Zero external packages required.
+
+```powershell
+# Validate repository structure, config, templates, skills, and Obsidian links
+node scripts/validate/validate.mjs
+
+# Dry-run install to Cursor (no files written)
+node scripts/install/install.mjs --platform cursor --dry-run
+
+# Sync previously installed skills (refuses to overwrite locally modified files)
+node scripts/sync/sync.mjs --platform cursor --dry-run
+
+# Run automated tests
+node --test "scripts/tests/*.test.mjs"
+```
+
+## Opening the Obsidian Brain
+
+Open Obsidian, choose **Open folder as vault**, and select the `brain/` directory inside this repository. Start at `brain/Home.md`.
+
+## Status
+
+See `CHANGELOG.md` and `brain/09 - Roadmap/Roadmap.md` for what is implemented versus planned.

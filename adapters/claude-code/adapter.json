@@ -1,0 +1,16 @@
+{
+  "id": "claude-code",
+  "name": "Claude Code",
+  "format": "agentskills-dir",
+  "userSkillsPath": "~/.claude/skills",
+  "projectSkillsPath": ".claude/skills",
+  "alternativeProjectPaths": [],
+  "supportsNestedCategories": false,
+  "supportsSymlinks": true,
+  "supportsManualSlashInvocation": true,
+  "supportedFrontmatterFields": ["name", "description", "license", "compatibility", "metadata"],
+  "experimentalFrontmatterFields": ["allowed-tools"],
+  "proprietaryOptionalFields": ["disable-model-invocation"],
+  "protectedEntries": [],
+  "notes": "Canonical Bstack skills omit proprietary Claude Code fields (such as disable-model-invocation) to preserve cross-platform portability."
+}
