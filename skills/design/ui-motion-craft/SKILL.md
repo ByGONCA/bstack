@@ -1,6 +1,6 @@
 ---
 name: ui-motion-craft
-description: Design, audit, and implement high-craft animations in two explicit modes—Product/App Mode (fast, quiet, functional) and Marketing/Showcase Mode (attention choreography, hero storytelling, onboarding delight, tasteful CTA emphasis). Enforces compositor-only 60fps properties (transform/opacity), shared motion tokens, faster exits, interruptibility, prefers-reduced-motion, simultaneity budgets, restricted scroll reveals, a Fluidity Score (0–10), and the ui-alignment-ruler Motion Gate. Use when adding or refining animations, transitions, micro-interactions, modals, sidebars, or landing-page reveals—even if the user says "make it feel alive", "capture attention", or "remove cheesy bouncing". Do NOT use for alignment math (ui-alignment-ruler) or static visual polish (ui-anti-slop).
+description: Design and implement 60fps compositor-only animations (transform/opacity) in Product or Marketing mode with shared tokens, interruptibility, reduced-motion, Fluidity Score (0-10), and Motion Gate. Use for transitions, reveals, micro-interactions, or "make it feel alive"; not for alignment (ui-alignment-ruler) or static polish (ui-anti-slop).
 license: MIT
 metadata:
   author: Bstack

@@ -1,6 +1,6 @@
 ---
 name: obsidian-graph-engine
-description: Build and maintain semantic Obsidian knowledge graphs using native wikilinks, backlinks, MOCs, Mermaid/Canvas maps, and typed YAML edges (related, depends_on, implements, part_of, decided_by, supersedes). Use when updating links, tracing dependencies/impact, or creating maps. Do NOT use for folder architecture (obsidian-vault-architect), post-task capture (obsidian-knowledge-extractor), or broad vault audits (obsidian-vault-auditor).
+description: Maintain semantic Obsidian knowledge graphs using wikilinks, backlinks, MOCs, Mermaid/Canvas maps, and typed YAML edges (related, depends_on, implements, part_of, decided_by, supersedes). Use when updating links, tracing impact, or creating maps; not for folder architecture (obsidian-vault-architect), capture (obsidian-knowledge-extractor), or audits (obsidian-vault-auditor).
 license: MIT
 metadata:
   author: Bstack

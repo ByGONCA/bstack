@@ -7,4 +7,4 @@
 - **Out of scope**: Single-agent code implementation (`engineering/`), system-wide meta conventions (`core/`), UI/UX (`design/`), security (`security/`), product strategy (`product/`).
 
 ## Current Status
-Active (**2 native skills**): `obsidian-orchestrator`, `ui-design-orchestrator`.
+Active (**9 native skills**): `obsidian-orchestrator`, `ui-design-orchestrator`, `subagent-designer`, `workflow-architect`, `context-handoff`, `model-routing`, `cold-review`, `worktree-merge-curator`, `ship-guard`.

@@ -1,6 +1,6 @@
 ---
 name: obsidian-context-engineering
-description: Retrieve and assemble the smallest sufficient context from an Obsidian vault using progressive L0-L3 loading, Navigation Map/Context Index routing, dependency awareness, and conflict checks, outputting a compact Context Brief. Use before planning, coding, or debugging. Do NOT use for saving post-task knowledge (obsidian-knowledge-extractor), redesigning vault folders (obsidian-vault-architect), or formatting notes (obsidian-design-system).
+description: Assemble minimal sufficient context from an Obsidian vault via progressive L0-L3 loading, Navigation Map routing, dependency checks, and conflict detection into a compact Context Brief. Use before planning, coding, or debugging; not for saving notes (obsidian-knowledge-extractor), layout redesign (obsidian-vault-architect), or formatting (obsidian-design-system).
 license: MIT
 metadata:
   author: Bstack

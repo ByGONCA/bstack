@@ -1,6 +1,6 @@
 ---
 name: responsive-layout-architect
-description: Architect multi-viewport responsive app-shells (375px to 1920px+), synchronize component sizing across sidebar/panel states via CSS container queries and clamp(), prevent overflow/CLS, and enforce real app wiring (zero fake HTML-only stubs unless requested as a mockup). Use when layouts look broken on mobile/tablet, cards squash when sidebars toggle, or when connecting UI components to real state/hooks/APIs/routes. For full end-to-end builds from a screenshot including polish, rulers, and motion, use ui-design-orchestrator. Do NOT use for AI slop removal (ui-anti-slop), DOM ruler math (ui-alignment-ruler), or animation (ui-motion-craft).
+description: Architect responsive app-shells (375px-1920px+), container-query sidebar sync, overflow/CLS fixes, and real app wiring (no fake stubs). Use for broken mobile/tablet layouts, squashed cards, or wiring real state/APIs; full builds use ui-design-orchestrator. Not for slop (ui-anti-slop), alignment (ui-alignment-ruler), or motion (ui-motion-craft).
 license: MIT
 metadata:
   author: Bstack

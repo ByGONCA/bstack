@@ -45,7 +45,7 @@ Load this reference when auditing an interface with `ui-anti-slop`.
 |---|---|---|
 | All buttons share identical visual weight | No obvious primary action | 1 primary filled button, secondary/ghost for the rest |
 | Mixed icon libraries / stroke widths | Subtle visual chaos | Single icon family, uniform size and stroke |
-| Happy-path-only screens | Breaks on first real user | Cover empty, loading, error, and overflow text states |
+| Happy-path-only screens | Breaks on first real user | Delegate `empty`/`loading`/`error`/overflow states to `responsive-layout-architect` |
 | Unmotivated decorative animations | Distracting, cheap polish | Remove; delegate intentional motion to `ui-motion-craft` |
 
 ## 2. Noise Budget Limits (Per Viewport)

@@ -1,6 +1,6 @@
 ---
 name: obsidian-design-system
-description: Design and format readable, human-first Obsidian documentation using native features (Properties, Bases, Templates, tables, selective callouts, Mermaid, Canvas) without generic AI boilerplate or dashboard clutter. Use when improving note layout or readability. Do NOT use for folder restructuring (obsidian-vault-architect), task-to-knowledge capture (obsidian-knowledge-extractor), or link/security audits (obsidian-vault-auditor).
+description: Format readable, native-first Obsidian notes (Properties, Bases, tables, callouts, Mermaid, Canvas) without AI boilerplate or dashboard clutter. Use when improving note layout or readability; not for folder restructuring (obsidian-vault-architect), task capture (obsidian-knowledge-extractor), or link/security audits (obsidian-vault-auditor).
 license: MIT
 metadata:
   author: Bstack

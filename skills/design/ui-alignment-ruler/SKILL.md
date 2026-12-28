@@ -1,6 +1,6 @@
 ---
 name: ui-alignment-ruler
-description: Verify mathematical and optical UI alignment using real browser DOM measurements (getBoundingClientRect deltas), an optional temporary X-Ray ruler overlay, header/sidebar divider seam checks, Light/Dark hairline legibility, and before/after visual screenshots. Use when elements look off-center, misaligned, uneven, crooked, or when header/sidebar/card lines fail to meet cleanly—even if the user mentions "Figma rulers", "not centered", "lines don't match", or before adding animations. Do NOT use for AI slop removal (ui-anti-slop), responsive shell/wiring (responsive-layout-architect), or motion choreography (ui-motion-craft).
+description: Verify UI alignment via DOM measurements (getBoundingClientRect deltas), X-Ray ruler overlay, divider seam checks, hairline legibility, and screenshots. Use for off-center/crooked elements, mismatched lines, "Figma rulers", or before animating; not for slop (ui-anti-slop), layout/wiring (responsive-layout-architect), or motion (ui-motion-craft).
 license: MIT
 metadata:
   author: Bstack
@@ -17,7 +17,7 @@ metadata:
 1. **Measure, Never Guess**: Inspect rendered bounding boxes in Playwright or Chrome DevTools after `document.fonts.ready` (check `fontsLoaded` in report). If no live browser is available, state explicitly: **static code review only (unmeasured in browser)**—never fabricate pixel deltas.
 2. **Tolerance & Optical Exceptions**: Flag unintended offsets `> 1px` (`<= 1px` passes subpixel/DPR scaling). Document intentional optical compensation (e.g., play triangles) explicitly.
 3. **Seam Continuity**: Top-level header/sidebar/panel divider seams must align (`<= 1px`) and never cut awkwardly across another box.
-4. **Non-Destructive Overlay**: Inject `scripts/ruler-overlay.js` from **this skill's directory** transiently at runtime (never assume it exists in the target repo; never commit it). Call `window.__bstackRulerClear()` when done.
+4. **Non-Destructive Overlay**: Inject `scripts/ruler-overlay.js` from **this skill's directory** transiently at runtime (never assume it exists in the target repo; never commit it). Call `window.__bstackRulerClear()` when done, and remove any temporary `data-ruler-*` attributes added to the DOM.
 5. **Ask Before Shared Shell Changes**: If an offset looks deliberate or fixing a seam requires altering shared header/sidebar heights across multiple pages, **ask the user first**.
 6. **Motion Gate**: Do not hand off to `ui-motion-craft` while unresolved alignment deviations remain.
 

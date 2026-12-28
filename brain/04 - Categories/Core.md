@@ -2,13 +2,13 @@
 title: Core Category
 type: category
 category_id: core
-status: active-empty
+status: active
 ---
 
 # Core
 
 - **Directory**: `skills/core/`
-- **Status**: Active directory, **0 implemented skills** (foundation only)
+- **Status**: Active (**2 implemented skills**)
 
 ## Purpose
 Shared capabilities and future system-level orchestration.
@@ -33,4 +33,7 @@ Shared capabilities and future system-level orchestration.
 [[Engineering]] · [[Orchestration]] · [[Categories Index]]
 
 ## Existing Skills
-*None implemented yet.* Track future additions in [[Skill Registry]].
+- `dictation-intent` — Ultra-lightweight conditional skill resolving likely voice-dictation/Wispr Flow errors from context (activates only on probable transcription errors).
+- `bstack-mode` — Single lightweight lazy-loading hub (`/bstack-mode`) routing each task to 0, 1, or the minimal subset of Bstack skills to save tokens.
+
+Track future additions in [[Skill Registry]].

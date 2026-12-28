@@ -17,12 +17,14 @@ metadata:
 
 ## Routing & Gates
 - **Full build / redesign**: Run `1 → 2 → 3 → 4` strictly in order. Never invoke Stage 3 before Stage 2 or Stage 4 before `Motion Gate: PASS`.
+- **Screenshot / URL study mode**: When asked to build from a screenshot or visual reference, extract *hierarchy, spacing rhythm, density, and visual structure* first — then map them to the app's **own** tokens and data (never copy third-party brand identity, copy, or mock data blindly).
 - **Single-concern task**: Invoke **only** the single owning skill (skip the pipeline).
 - **Clarify before guessing**: Pause with brief questions whenever backend/AI wiring is missing, screenshot intent is ambiguous, existing brand identity is at risk, shared seam heights would change across pages, or motion mode is unclear.
+- **Fresh-context review (full builds / major redesigns)**: Before final handoff on a full pipeline run, do one independent review pass (or subagent) focused solely on catching residual slop, dead controls, missing A11y basics, and contrast bugs — agents often miss these inside the same build context. When screenshots are available, also answer 3 art-direction questions and apply **1** targeted polish pass if needed: *(1) What looks most generic/AI-made? (2) Where is hierarchy weakest? (3) What single visual change lifts this from 7/10 to 9/10?*
 
 ## Completion Report (Replaces Individual Stage Reports)
 When chained, emit **one** compact summary:
 - Clarifications resolved (or pending).
 - Matrix & Wiring status (`WIRED` / `MISSING-BACKEND` / `EXPLICIT-MOCK`).
-- Scores: AI Slop (`before -> after`), Alignment deviations (`0` remaining / static-only), Fluidity (`before -> after`).
+- Scores: AI Slop (`before -> after`, lower is better), Alignment deviations (`0` remaining / static-only), Fluidity (`before -> after`, higher is better).
 - Screenshots captured (if browser available) and exact verification commands run.

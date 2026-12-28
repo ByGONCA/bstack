@@ -20,6 +20,7 @@ Update the relevant doc and `brain/` page whenever you change config, adapters, 
 - Keep scripts zero-dependency Node.js ES modules (`.mjs`) that work on Windows PowerShell 5.1, macOS, and Linux.
 - Never silently overwrite user-modified destination files in install/sync scripts.
 - Never rewrite, rename, delete, or merge external skills (e.g., Poteto/pstack, `anthropics/skills@skill-creator`) into `skills/`.
+- **Always Use `/poteto-mode`:** Always apply `/poteto-mode` (from `pstack`) when working in this repository.
 - **Skill Authoring Rule:** Whenever creating, editing, evaluating, or optimizing any Bstack skill in this workspace, read and apply the `skill-creator` skill (`anthropics/skills@skill-creator`, kept external) for structure, trigger descriptions, progressive disclosure, and eval design — **while keeping output 100% provider-agnostic** (open Agent Skills spec only, no vendor-specific frontmatter) so Bstack adapters (`cursor`, `claude-code`, `codex`, `antigravity`) stay compatible across all providers.
 - Never commit secrets, tokens, API keys, or local `.env` files.
 - Never push to GitHub without explicit owner authorization.

@@ -184,18 +184,23 @@ export function runValidation(repoRoot = DEFAULT_REPO_ROOT) {
   // 4. Validate any canonical skills under skills/<category>/<skill-name>/
   const skills = discoverSkills(repoRoot, categories);
   const seenSkillNames = new Map();
+  let alwaysLoadedChars = 0;
+  let brokenSkillRefs = 0;
+  const localRefRe = /(?:^|[\s`("'])(references\/[a-zA-Z0-9._/-]+\.md|scripts\/[a-zA-Z0-9._/-]+\.[a-zA-Z0-9]+)/g;
+
   for (const skill of skills) {
+    const skillRel = `skills/${skill.category}/${skill.dirName}`;
     if (!skill.hasSkillMd) {
-      errors.push(`Skill directory missing SKILL.md: skills/${skill.category}/${skill.dirName}`);
+      errors.push(`Skill directory missing SKILL.md: ${skillRel}`);
       continue;
     }
     if (skill.frontmatter.error) {
-      errors.push(`skills/${skill.category}/${skill.dirName}/SKILL.md: ${skill.frontmatter.error}`);
+      errors.push(`${skillRel}/SKILL.md: ${skill.frontmatter.error}`);
       continue;
     }
     const fmRes = validateSkillFrontmatter(skill.frontmatter.data, skill.dirName);
-    for (const e of fmRes.errors) errors.push(`skills/${skill.category}/${skill.dirName}/SKILL.md: ${e}`);
-    for (const w of fmRes.warnings) warnings.push(`skills/${skill.category}/${skill.dirName}/SKILL.md: ${w}`);
+    for (const e of fmRes.errors) errors.push(`${skillRel}/SKILL.md: ${e}`);
+    for (const w of fmRes.warnings) warnings.push(`${skillRel}/SKILL.md: ${w}`);
 
     if (skill.frontmatter.data?.name) {
       const name = skill.frontmatter.data.name;
@@ -204,9 +209,37 @@ export function runValidation(repoRoot = DEFAULT_REPO_ROOT) {
       } else {
         seenSkillNames.set(name, `${skill.category}/${skill.dirName}`);
       }
+      const desc = skill.frontmatter.data.description || "";
+      alwaysLoadedChars += name.length + desc.length;
+      if (desc.length > 400) {
+        warnings.push(`${skillRel}/SKILL.md: description is ${desc.length} chars (target <=400 for lean startup context).`);
+      }
+    }
+
+    const skillDir = path.join(repoRoot, "skills", skill.category, skill.dirName);
+    const skillRaw = fs.readFileSync(path.join(skillDir, "SKILL.md"), "utf8");
+    const lineCount = skillRaw.split(/\r?\n/).length;
+    if (lineCount > 500) {
+      errors.push(`${skillRel}/SKILL.md: ${lineCount} lines exceeds 500-line ceiling (move detail to references/).`);
+    } else if (lineCount > 300) {
+      warnings.push(`${skillRel}/SKILL.md: ${lineCount} lines exceeds 300-line target.`);
+    }
+
+    const seenRefs = new Set();
+    let refMatch;
+    localRefRe.lastIndex = 0;
+    while ((refMatch = localRefRe.exec(skillRaw)) !== null) {
+      const refPath = refMatch[1];
+      if (seenRefs.has(refPath)) continue;
+      seenRefs.add(refPath);
+      if (!exists(path.join(skillDir, refPath))) {
+        brokenSkillRefs++;
+        errors.push(`${skillRel}/SKILL.md: missing referenced local file "${refPath}".`);
+      }
     }
   }
-  checks.push("native-skills");
+  const alwaysLoadedEstTokens = Math.ceil(alwaysLoadedChars / 4);
+  checks.push("native-skills", "context-budget-and-refs");
 
   // 5. Validate Obsidian Vault internal [[wikilinks]]
   const brainDir = path.join(repoRoot, "brain");
@@ -243,6 +276,9 @@ export function runValidation(repoRoot = DEFAULT_REPO_ROOT) {
       categories: categories.length,
       platforms: platforms.length,
       nativeSkills: skills.length,
+      alwaysLoadedChars,
+      alwaysLoadedEstTokens,
+      brokenSkillRefs,
       obsidianLinksChecked: totalLinks,
       brokenObsidianLinks: brokenLinks,
     },
@@ -272,7 +308,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     console.log(`Bstack validation: ${result.ok ? "PASS" : "FAIL"}`);
     console.log(`Checks: ${result.checks.join(", ")}`);
     console.log(
-      `Stats: categories=${result.stats.categories}, platforms=${result.stats.platforms}, nativeSkills=${result.stats.nativeSkills}, obsidianLinks=${result.stats.obsidianLinksChecked}, brokenLinks=${result.stats.brokenObsidianLinks}`
+      `Stats: categories=${result.stats.categories}, platforms=${result.stats.platforms}, nativeSkills=${result.stats.nativeSkills}, alwaysLoaded~=${result.stats.alwaysLoadedEstTokens}tok (${result.stats.alwaysLoadedChars}ch), brokenSkillRefs=${result.stats.brokenSkillRefs}, obsidianLinks=${result.stats.obsidianLinksChecked}, brokenLinks=${result.stats.brokenObsidianLinks}`
     );
     if (result.warnings.length > 0) {
       console.log(`\nWarnings (${result.warnings.length}):`);

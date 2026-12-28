@@ -8,7 +8,7 @@ Load this reference when planning or verifying responsive shells with `responsiv
 |---|---|---|---|---|---|
 | **Header** | Compact + drawer button | Standard | Standard | Standard | Shared `--header-height` |
 | **Sidebar** | Hidden drawer | Icon rail / drawer | Expanded / collapsible | Expanded / collapsible | Expanded / collapsible |
-| **Main Area** | 1 col, full width | 1–2 cols, tighter padding | Fluid container grid | Fluid container grid | Capped `max-width` |
+| **Main Area** | 1 col, full width | 1–2 cols, tighter padding | Fluid near-full-width w/ gutters | Fluid near-full-width w/ gutters | Fluid w/ generous gutters (`max-width: 1440px–1600px` for marketing/reading, full-width for workspaces/tables; cap only prose at `60–75ch`) |
 | **Right Panel** | Full-screen sheet | Overlay sheet | Overlay or docked | Docked (container-aware) | Docked |
 | **Cards / Tables** | Stacked / scrollable table wrapper | 2 cols | Container-query auto | Container-query auto | Balanced grid |
 
@@ -47,7 +47,7 @@ Load this reference when planning or verifying responsive shells with `responsiv
 ## 3. Extreme Content, A11y, i18n, Forms & Performance Checklist
 
 - **Extreme content & i18n**: Long single-word title/email/URL wraps or truncates without widening parent; test **+20–30% longer labels** (e.g., `"Save"` → `"Guardar alterações"`); `empty`, `loading`, `error`, and `50+` item dense states handled; Sidebar Toggle Test verified (open vs. closed).
-- **Keyboard & A11y**: Touch targets `>= 44px` on mobile; visible focus ring on `Tab`; `aria-label` on icon-only buttons; `Esc` closes modals/drawers; backdrop click-outside closes when safe (guard unsaved form edits).
+- **Keyboard & A11y**: Touch targets `>= 44px` on mobile; visible focus ring on `Tab`; semantic heading order (`h1` → `h2`, no skipped levels for visual sizing); `aria-label` on icon-only buttons; `label`/`for` and `aria-describedby` for form inputs and inline errors; `aria-live` for dynamic status/toasts; `Esc` closes modals/drawers with focus trap and focus restored to the trigger; backdrop click-outside closes when safe (guard unsaved form edits).
 - **Forms & destructive actions**: Inline field errors, submit `loading`/double-click guard, confirmation before destructive actions (e.g., delete).
 - **Images & zero-CLS**: Compress/optimize images (WebP/AVIF, right-sized dimensions), lazy-load below the fold, reserve explicit `width`/`height` or `aspect-ratio`, match skeleton heights to settled content.
 - **Component loading**: Code-split/lazy-load heavy routes, charts, and modals; virtualize or paginate very long lists; debounce expensive filters/search; avoid redundant re-renders and heavy libraries for trivial UI.

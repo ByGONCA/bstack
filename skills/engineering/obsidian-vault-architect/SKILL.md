@@ -1,6 +1,6 @@
 ---
 name: obsidian-vault-architect
-description: Design, initialize, inspect, restructure, and evolve Obsidian vault architectures with explicit routing, L0-L3 context tiers, hybrid graph rules, and Global/Project isolation. Use when planning, creating, or restructuring a vault layout. Do NOT use for routine post-task capture (obsidian-knowledge-extractor), standalone context retrieval (obsidian-context-engineering), formatting single notes (obsidian-design-system), or read-only audits (obsidian-vault-auditor).
+description: Design, initialize, or restructure Obsidian vault architectures with explicit routing, L0-L3 context tiers, hybrid graph rules, and Global/Project isolation. Use when planning or evolving vault layout; not for routine capture (obsidian-knowledge-extractor), retrieval (obsidian-context-engineering), formatting (obsidian-design-system), or audits (obsidian-vault-auditor).
 license: MIT
 metadata:
   author: Bstack

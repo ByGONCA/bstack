@@ -7,4 +7,4 @@
 - **Out of scope**: Language-specific implementation (`engineering/`), agent fan-out/model routing (`orchestration/`), visual styling (`design/`), security audits (`security/`), product strategy (`product/`).
 
 ## Current Status
-Empty (foundation only). No functional skills implemented yet.
+Active (**2 native skills**): `dictation-intent`, `bstack-mode`.

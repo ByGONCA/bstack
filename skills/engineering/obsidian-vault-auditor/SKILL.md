@@ -1,6 +1,6 @@
 ---
 name: obsidian-vault-auditor
-description: Independently audit an Obsidian vault across structure, navigation, knowledge quality, graph integrity, context engineering, readability, and security/isolation, outputting severity-ranked evidence-based findings. Use for health checks or post-change verification. Do NOT use for designing new vault layouts (obsidian-vault-architect), saving task notes (obsidian-knowledge-extractor), or redesigning note aesthetics (obsidian-design-system).
+description: Audit an Obsidian vault across structure, navigation, knowledge quality, graph integrity, context, readability, and security/isolation, outputting severity-ranked findings. Use for health checks or post-change verification; not for layout design (obsidian-vault-architect), note capture (obsidian-knowledge-extractor), or formatting (obsidian-design-system).
 license: MIT
 metadata:
   author: Bstack

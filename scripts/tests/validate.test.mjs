@@ -11,7 +11,7 @@ test("real Bstack repository passes full validation with zero errors", () => {
   assert.equal(result.ok, true, `Expected pass, got errors: ${result.errors.join("; ")}`);
   assert.equal(result.stats.categories, 6);
   assert.equal(result.stats.platforms, 4);
-  assert.equal(result.stats.nativeSkills, 12);
+  assert.equal(result.stats.nativeSkills, 22);
   assert.equal(result.stats.brokenObsidianLinks, 0);
 });
 

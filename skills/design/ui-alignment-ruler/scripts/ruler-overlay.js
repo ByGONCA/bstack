@@ -121,10 +121,10 @@
     const tolerance = typeof options.tolerancePx === 'number' ? options.tolerancePx : 1;
     const showOverlay = Boolean(options.showOverlay);
     const centerSelectors = options.centerSelectors || ['[data-ruler-center]', '.modal'];
-    const seamSelectors = options.seamSelectors || ['body > header', 'aside > header', '[data-ruler-seam]'];
+    const seamSelectors = options.seamSelectors || ['body > header', 'aside > header', 'main > header', '[data-ruler-seam]'];
     const edgeGroupSelectors = options.edgeGroupSelectors || ['[data-ruler-row]'];
     const gapGroupSelectors = options.gapGroupSelectors || ['[data-ruler-gaps]'];
-    const iconTextSelectors = options.iconTextSelectors || ['[data-ruler-icon-text]'];
+    const iconTextSelectors = options.iconTextSelectors || ['nav a', 'header button', '[data-ruler-icon-text]'];
 
     const fontsLoaded = !(document.fonts && document.fonts.status !== 'loaded');
     const warnings = [];
@@ -214,6 +214,15 @@
         const kids = Array.from(group.children).filter(isVisible);
         if (kids.length < 3) return;
         const horizontal = kids[1].getBoundingClientRect().left >= kids[0].getBoundingClientRect().right - 1;
+        // Skip wrapped multi-row/multi-column containers to avoid false-positive rhythm deviations
+        let wrapped = false;
+        for (let i = 1; i < kids.length; i++) {
+          const prev = kids[i - 1].getBoundingClientRect();
+          const cur = kids[i].getBoundingClientRect();
+          if (horizontal && cur.left < prev.right - 1) { wrapped = true; break; }
+          if (!horizontal && cur.top < prev.bottom - 1) { wrapped = true; break; }
+        }
+        if (wrapped) return;
         const gaps = [];
         for (let i = 1; i < kids.length; i++) {
           const prev = kids[i - 1].getBoundingClientRect();

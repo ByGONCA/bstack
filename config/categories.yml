@@ -4,7 +4,7 @@ categories:
     name: Core
     path: skills/core
     priority: 1
-    status: active-empty
+    status: active
     description: Shared capabilities and future system-level orchestration.
   - id: engineering
     name: Engineering

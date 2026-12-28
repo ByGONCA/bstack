@@ -1,6 +1,6 @@
 ---
 name: obsidian-knowledge-extractor
-description: Extract and preserve durable knowledge from completed AI tasks, debugging sessions, investigations, and implementations into an Obsidian vault without creating unnecessary files. Updates canonical notes first with provenance and Global/Project isolation. Use after finishing meaningful work. Do NOT use for vault restructuring (obsidian-vault-architect), retrieving context before a task (obsidian-context-engineering), or full audits (obsidian-vault-auditor).
+description: Capture durable knowledge from completed tasks, debugging, and investigations into an Obsidian vault, updating canonical notes first with provenance and Global/Project isolation. Use after meaningful work; not for restructuring (obsidian-vault-architect), pre-task context retrieval (obsidian-context-engineering), or full audits (obsidian-vault-auditor).
 license: MIT
 metadata:
   author: Bstack
