@@ -1,10 +1,10 @@
 ---
 name: cold-review
-description: Spawn fresh, zero-context, read-only specialist reviewers (/cold-review) to audit code or diffs for bugs, error paths, security flaws, weak tests, and bloat without author bias. Use on /cold-review or requests for an independent second opinion on code.
+description: Spawn fresh, zero-context, read-only specialist reviewers (/cold-review) to audit code or diffs for bugs, error paths, security flaws, weak tests, and bloat without author bias. Use on /cold-review or for an independent code review; not for live API/DB checks (backend-verify) or agent specs (subagent-designer).
 license: MIT
 metadata:
   author: Bstack
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # Cold Review (`/cold-review`)
@@ -39,15 +39,18 @@ Every spawned reviewer is **denied**:
 
 ## Execution Procedure
 
-### 1. Select the Target & Lenses
-Identify the exact files, diff, or SHA. Choose **only** the specialist lenses relevant to the risk (load `references/specialist-lenses.md`):
-- **Bug & Edge-Case Hunter** *(default for code changes)*
+### 1. Select the Target & Right-Size Lenses
+Identify the exact files, diff, or SHA. Right-size lens count to the actual diff so small changes never over-spawn:
+- **`<50` lines (low risk)**: **1 lens** (*Bug & Edge-Case Hunter*).
+- **`50–300` lines**: **2 lenses** (*Bug & Edge-Case* + *Error Paths* or *Tests*).
+- **`>300` lines or auth/DB/concurrency/security**: **3–4 lenses** in parallel (disjoint read-only).
+
+Load only the chosen lenses from `references/specialist-lenses.md`:
+- **Bug & Edge-Case Hunter** *(default)*
 - **Error & Failure-Path Auditor** *(APIs, async, IO, retries, parsing)*
 - **Security & Boundary Checker** *(auth, input parsing, secrets, permissions, SQL/shell)*
 - **Test & Verification Skeptic** *(checks whether tests actually fail on broken behavior)*
 - **Simplicity & Bloat Reviewer** *(dead code, unnecessary abstractions, hidden state)*
-
-For small diffs, run **1–2** targeted lenses. For risky/critical changes, run **2–4** in parallel (disjoint read-only).
 
 ### 2. Choose Capability Tier (Pair with `model-routing`)
 - Routine check or single narrow file: `standard` (or `light` only for mechanical checklist sweeps with binary checks).
@@ -79,10 +82,10 @@ Return:
 - Unverified gaps: <what you could not prove>
 ```
 
-### 4. Spawn Fresh & Aggregate Honestly
-- Spawn all selected specialists in **parallel** as **fresh** subagents (never resume the builder agent).
-- Deduplicate overlapping findings in the parent reply.
-- Rank by severity (`P0` broken behavior/data loss/security → `P1` real bug/edge case/missing error handling/fake test → `P2` bloat/readability/fragility).
+### 4. Spawn Fresh, Kill False Positives & Aggregate Honestly
+- Spawn all selected specialists in **parallel** as **fresh** subagents (never resume the builder agent), emitting 1 compact trace line per spawn or batch (`Cold review: <N> lenses (<model/tier>, read-only) — <target>`).
+- **Strict proof bar (False-Positive Killer)**: Spot-check every `P0`/`P1` directly at `file:line` on the parent model. If a finding cannot name the exact failing input, broken invariant, or concrete trigger, downgrade to `P2` or discard it.
+- Deduplicate overlapping findings and rank by severity (`P0` broken behavior/data loss/security → `P1` real bug/edge case/missing error handling/fake test → `P2` bloat/readability/fragility).
 - **Do not fix silently inside `/cold-review`**: present the consolidated verdict first (or fix only if the user explicitly asked to review *and* fix).
 
 ## Optional `poteto-mode` Harmony

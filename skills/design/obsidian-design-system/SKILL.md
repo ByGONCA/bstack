@@ -1,10 +1,10 @@
 ---
 name: obsidian-design-system
-description: Format readable, native-first Obsidian notes (Properties, Bases, tables, callouts, Mermaid, Canvas) without AI boilerplate or dashboard clutter. Use when improving note layout or readability; not for folder restructuring (obsidian-vault-architect), task capture (obsidian-knowledge-extractor), or link/security audits (obsidian-vault-auditor).
+description: Format readable, native-first Obsidian notes (Properties, Bases, tables, callouts, Mermaid, Canvas) without AI boilerplate or clutter. Use for note layout/readability; not for restructuring, task capture, or vault audits.
 license: MIT
 metadata:
   author: Bstack
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # Obsidian Design System
@@ -51,7 +51,7 @@ Make Obsidian documentation look like **sharp, maintainable technical documentat
    - **Mermaid** → architecture, data/auth flows, dependency graphs, state machines, workflows. **Never** diagrams repeating adjacent paragraphs verbatim.
    - **Callouts** → real warnings, critical constraints, key assumptions, decisions, special attention. **Never** wrap every paragraph in a callout.
    - **Bases / Canvas** → structured collections (`.base`) or spatial planning (`.canvas`) when justified.
-4. **Tighten prose** — Remove title-echoing intros, redundant subtitles, excessive heading depth (aim for max `H3`), emoji clutter, decorative dashboards, and repetitive summaries.
+4. **Apply Inverted-Pyramid Top-Load & Tighten Prose** — Put YAML `summary:` (<=140 chars) plus `TL;DR` / `Standing Rules` / `Constraints` in the first 15–30 lines so both humans and AI get the answer immediately without scrolling; push historical rationale and long examples below. Remove title-echoing intros, redundant subtitles, excessive heading depth (aim for max `H3`), emoji clutter, and decorative dashboards.
 5. **Verify readability & preservation** — Ensure no factual detail, link, or metadata was dropped while improving formatting.
 
 ## Constraints

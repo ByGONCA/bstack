@@ -15,6 +15,7 @@
 3. Run verification:
    ```powershell
    node scripts/validate/validate.mjs
+   node scripts/sync/gen-registry.mjs --check
    node --test "scripts/tests/*.test.mjs"
    ```
 4. Update `CHANGELOG.md` for user-visible changes.

@@ -10,9 +10,7 @@ export const DEFAULT_REPO_ROOT = path.resolve(__dirname, "..", "..");
 
 export function loadConfig(repoRoot = DEFAULT_REPO_ROOT) {
   const bstackPath = path.join(repoRoot, "config", "bstack.yml");
-  const legacyPath = path.join(repoRoot, "config", "bapstack.yml");
-  const mainConfigPath = exists(bstackPath) ? bstackPath : legacyPath;
-  const bstack = parseYaml(fs.readFileSync(mainConfigPath, "utf8"));
+  const bstack = parseYaml(fs.readFileSync(bstackPath, "utf8"));
   const categoriesData = parseYaml(fs.readFileSync(path.join(repoRoot, "config", "categories.yml"), "utf8"));
   const platformsData = parseYaml(fs.readFileSync(path.join(repoRoot, "config", "platforms.yml"), "utf8"));
 

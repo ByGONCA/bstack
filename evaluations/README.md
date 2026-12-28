@@ -1,6 +1,6 @@
 # Evaluations Scaffolding
 
-This directory holds the structure for future skill evaluation and benchmarking. No automated evaluation engine is implemented in the foundation phase (`0.1.0`).
+This directory holds planned behavioral evaluation suites (30/30 native skills covered) and scaffolding for future automated benchmarking (Phase 6).
 
 - `datasets/` — Reusable prompts, fixtures, and input artifacts.
 - `test-cases/` — Behavioral evaluation specs written from `templates/EVALUATION-TEMPLATE.md`.

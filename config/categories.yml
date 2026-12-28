@@ -28,11 +28,11 @@ categories:
     name: Security
     path: skills/security
     priority: 5
-    status: active-empty
+    status: active
     description: Security reviews, threat analysis, secure coding, secrets management, and vulnerability assessment.
   - id: product
     name: Product
     path: skills/product
     priority: 6
-    status: active-empty
+    status: active
     description: Product strategy, requirements, prioritization, user experience, and product validation.

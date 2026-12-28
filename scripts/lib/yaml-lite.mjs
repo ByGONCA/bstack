@@ -38,20 +38,59 @@ function stripInlineComment(raw) {
   return raw;
 }
 
-function unescapeDoubleQuoted(inner) {
+function parseDoubleQuoted(val) {
   let out = "";
-  for (let i = 0; i < inner.length; i++) {
-    if (inner[i] === "\\" && i + 1 < inner.length) {
-      const next = inner[++i];
+  let closedAt = -1;
+  for (let i = 1; i < val.length; i++) {
+    const ch = val[i];
+    if (ch === "\\") {
+      if (i + 1 >= val.length) {
+        throw new Error(`Unterminated quoted string: ${val}`);
+      }
+      const next = val[++i];
       if (next === '"') out += '"';
       else if (next === "\\") out += "\\";
       else if (next === "n") out += "\n";
       else if (next === "t") out += "\t";
       else if (next === "r") out += "\r";
       else out += next;
+    } else if (ch === '"') {
+      closedAt = i;
+      break;
     } else {
-      out += inner[i];
+      out += ch;
     }
+  }
+  if (closedAt === -1) {
+    throw new Error(`Unterminated quoted string: ${val}`);
+  }
+  if (closedAt !== val.length - 1) {
+    throw new Error(`Unexpected trailing characters after quoted string: ${val}`);
+  }
+  return out;
+}
+
+function parseSingleQuoted(val) {
+  let out = "";
+  let closedAt = -1;
+  for (let i = 1; i < val.length; i++) {
+    if (val[i] === "'") {
+      if (val[i + 1] === "'") {
+        out += "'";
+        i++;
+      } else {
+        closedAt = i;
+        break;
+      }
+    } else {
+      out += val[i];
+    }
+  }
+  if (closedAt === -1) {
+    throw new Error(`Unterminated quoted string: ${val}`);
+  }
+  if (closedAt !== val.length - 1) {
+    throw new Error(`Unexpected trailing characters after quoted string: ${val}`);
   }
   return out;
 }
@@ -63,14 +102,11 @@ function parseScalar(raw) {
   if (val === "false") return false;
   if (val === "[]") return [];
   if (val === "{}") return {};
-  if (val.startsWith('"') && val.endsWith('"') && val.length >= 2) {
-    return unescapeDoubleQuoted(val.slice(1, -1));
+  if (val.startsWith('"')) {
+    return parseDoubleQuoted(val);
   }
-  if (val.startsWith("'") && val.endsWith("'") && val.length >= 2) {
-    return val.slice(1, -1).replace(/''/g, "'");
-  }
-  if ((val.startsWith('"') && !val.endsWith('"')) || (val.startsWith("'") && !val.endsWith("'"))) {
-    throw new Error(`Unterminated quoted string: ${val}`);
+  if (val.startsWith("'")) {
+    return parseSingleQuoted(val);
   }
   if (/^-?\d+$/.test(val)) return Number.parseInt(val, 10);
   if (/^-?\d+\.\d+$/.test(val)) return Number.parseFloat(val);
@@ -167,9 +203,25 @@ export function parseYaml(text) {
       contentLines.pop();
     }
     if (contentLines.length === 0) return "";
-    const joined = folded
-      ? contentLines.map((l) => (l === "" ? "\n" : l.trim())).join(" ").replace(/ \n /g, "\n\n").trim()
-      : contentLines.join("\n");
+    let joined;
+    if (folded) {
+      const parts = [];
+      let pendingNewlines = 0;
+      for (const line of contentLines) {
+        if (line === "") {
+          pendingNewlines++;
+        } else {
+          if (parts.length > 0) {
+            parts.push(pendingNewlines > 0 ? "\n".repeat(pendingNewlines + 1) : " ");
+          }
+          parts.push(line.trim());
+          pendingNewlines = 0;
+        }
+      }
+      joined = parts.join("");
+    } else {
+      joined = contentLines.join("\n");
+    }
     return stripTrailing ? joined : `${joined}\n`;
   }
 

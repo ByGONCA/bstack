@@ -1,6 +1,6 @@
 # Bstack Architecture
 
-This document summarizes the technical architecture implemented in Bstack `0.1.0`. For deeper rationale, decision records, and diagrams, open the Obsidian Vault at `brain/Home.md`.
+This document summarizes the technical architecture implemented in Bstack (`0.4.0`, `active-skills`). For deeper rationale, decision records, and diagrams, open the Obsidian Vault at `brain/Home.md`.
 
 ## Design Goals
 

@@ -1,6 +1,6 @@
 ---
 name: ui-alignment-ruler
-description: Verify UI alignment via DOM measurements (getBoundingClientRect deltas), X-Ray ruler overlay, divider seam checks, hairline legibility, and screenshots. Use for off-center/crooked elements, mismatched lines, "Figma rulers", or before animating; not for slop (ui-anti-slop), layout/wiring (responsive-layout-architect), or motion (ui-motion-craft).
+description: Verify UI alignment via DOM deltas, X-Ray ruler overlay, divider seam checks, hairline legibility, and screenshots. Use for crooked/off-center UI, mismatched lines, or before animating; not for slop, layout/wiring, or motion.
 license: MIT
 metadata:
   author: Bstack

@@ -19,10 +19,10 @@ Bstack separates four concerns:
 
 Changes to configuration, adapters, or scripts must be reflected in the corresponding `docs/` and `brain/` pages.
 
-## Key Constraints in Foundation (`0.1.0`)
+## Key Constraints (`0.4.0` — `active-skills`)
 
-- Copy-first installation (symlinks optional and opt-in).
+- Copy-first installation (symlinks optional and opt-in; `--explicit-only` adapter injection optional in copy mode).
 - Safe conflict handling: modified destination files are flagged and skipped, never silently overwritten.
-- No autonomous orchestrator.
-- No database or web UI.
-- External skills (such as Poteto/pstack) are registered in `integrations/external-skills.yml` and never copied or rewritten into `skills/`.
+- Context-budget discipline: `validate.mjs` enforces `SKILL.md` size limits and always-loaded metadata token ceilings.
+- No autonomous runtime orchestrator, database, or web UI.
+- External skills (such as Poteto/pstack and `anthropics/skills@skill-creator`) are registered in `integrations/external-skills.yml` and never copied or rewritten into `skills/`.

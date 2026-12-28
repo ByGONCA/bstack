@@ -1,6 +1,6 @@
 # Bstack Routing Architecture
 
-This document defines how future Bstack skills are organized, discovered, activated, and composed. No autonomous orchestrator is implemented in the foundation phase.
+This document defines how Bstack skills are organized, discovered, activated, and composed. Bstack uses thin, opt-in router skills (`/bstack-mode`, `obsidian-orchestrator`, `ui-design-orchestrator`, `/ship-guard`) rather than an autonomous background runtime.
 
 ## 1. Category Ownership
 

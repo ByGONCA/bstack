@@ -5,4 +5,4 @@
 - **Project skills path**: `.agents/skills`
 - **Manifest**: `adapter.json`
 
-Official docs mention `.agents/skills/` for workspace skills and `.gemini/antigravity/skills/` for legacy setups. Override destination anytime with `--dest <path>`.
+Official docs mention `.agents/skills/` for workspace skills and `.gemini/antigravity/skills/` or `.gemini/skills/` for alternative setups. Supports manual `/<skill-name>` slash invocation (`supportsManualSlashInvocation: true`) and `--explicit-only` install-time `disable-model-invocation: true` injection. Override destination anytime with `--dest <path>`.

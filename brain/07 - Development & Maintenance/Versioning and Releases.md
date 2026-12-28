@@ -10,7 +10,7 @@ Bstack follows [Semantic Versioning](https://semver.org/) and records changes in
 
 ## Current Version
 
-- `0.1.0` — Foundation implementation (2026-12-27).
+- `0.4.0` — Active-skills release (`30` native skills across all 6 categories, context budgets, `--explicit-only`, `gen-registry.mjs`, CI).
 
 ## Version Bumps
 
@@ -21,9 +21,10 @@ Bstack follows [Semantic Versioning](https://semver.org/) and records changes in
 ## Release Checklist
 
 1. Run `node scripts/validate/validate.mjs`.
-2. Run `node --test "scripts/tests/*.test.mjs"`.
-3. Update `version` in `config/bstack.yml` and add a dated section to `CHANGELOG.md`.
-4. Confirm no secrets or local workspace files are staged.
-5. Push/tag only with explicit owner authorization.
+2. Run `node scripts/sync/gen-registry.mjs --check`.
+3. Run `node --test "scripts/tests/*.test.mjs"`.
+4. Update `version` in `config/bstack.yml` and add a dated section to `CHANGELOG.md`.
+5. Confirm no secrets or local workspace files are staged.
+6. Push/tag only with explicit owner authorization.
 
 Related: [[Development Workflow]] · [[Roadmap]]

@@ -8,7 +8,7 @@ Use this 15-step workflow directly from VS Code, Cursor, Claude Code, Codex, or 
 2. **Define the purpose** — Write one sentence describing the exact problem solved and the observable outcome.
 3. **Create its directory** — `skills/<category>/<skill-name>/` (lowercase `a-z`, `0-9`, single hyphens `-`, max 64 chars, globally unique across all categories).
 4. **Copy the canonical template** — Copy `templates/SKILL-TEMPLATE.md` to `SKILL.md` (and optionally `templates/SKILL-README-TEMPLATE.md` to `README.md`). Remove placeholder HTML comments.
-5. **Write the activation description** — Keep `description` under 1024 chars (single-line or YAML `>` / `|` multiline). State both **what** the skill does and **when** an agent should invoke it.
+5. **Write the activation description** — Keep `description` `<=400` chars (validator warns above 400; spec hard cap is 1024). State **what** the skill does, **when** an agent should invoke it, and explicit negative boundaries (`Not for ...`).
 6. **Define workflow and constraints** — Write ordered, concrete steps, explicit **In Scope / Out of Scope** boundaries, failure handling, and destructive-action guardrails.
 7. **Add references when needed** — Move bulky background material into `references/`, helpers into `scripts/`, and static files into `assets/` so `SKILL.md` stays lean.
 8. **Validate frontmatter rules** — Confirm `name` matches the folder name exactly, `metadata` values are quoted strings, and avoid proprietary frontmatter fields.
@@ -26,8 +26,8 @@ Use this 15-step workflow directly from VS Code, Cursor, Claude Code, Codex, or 
     ```
     *(Copy mode is default and safe on Windows. Pass `--platform all` to install everywhere, or `--dest <path>` to target a custom folder.)*
 12. **Test actual agent discovery** — Start a fresh session in the target tool and verify the skill appears (via auto-match or `/<skill-name>` where supported).
-13. **Evaluate behavior** — Copy `templates/EVALUATION-TEMPLATE.md` into `evaluations/test-cases/<category>-<skill-name>-01.md` and record expected observable behavior and failure conditions.
-14. **Document it in Obsidian** — Add a row to `brain/03 - Skill System/Skill Registry.md` and link it from its category page in `brain/04 - Categories/`.
+13. **Evaluate behavior** — Add a planned suite at `evaluations/test-cases/<category>-<skill-name>-suite.md` (or per-case files using `templates/EVALUATION-TEMPLATE.md`) recording positive/negative triggers, expected observable behavior, and failure conditions.
+14. **Regenerate Obsidian indexes** — Run `node scripts/sync/gen-registry.mjs` to update `brain/03 - Skill System/Skill Registry.md` and `brain/04 - Categories/Categories Index.md`, then add a brief link on its category page in `brain/04 - Categories/`.
 15. **Update version & changelog when warranted** — Record meaningful releases in `CHANGELOG.md` and `config/bstack.yml`. Small edits to an individual skill do **not** require rewriting architecture pages.
 
 ## Updating Later

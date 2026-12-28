@@ -1,10 +1,10 @@
 ---
 name: context-handoff
-description: Compress work into compact handoff packets (<=25 lines) across sessions, subagents, or stages, preserving inspected paths, locked decisions, verification, and next action; resume with drift checks. Use when pausing, resuming, compacting, or handing work to another agent.
+description: Compress work into compact handoff packets (<=25 lines) across sessions, subagents, or stages, preserving inspected paths, locked decisions, verification, and next action; resume with drift checks. Use when pausing, resuming, compacting, or handing work to another agent; not for durable Obsidian notes (obsidian-knowledge-extractor).
 license: MIT
 metadata:
   author: Bstack
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # Context Handoff
@@ -46,11 +46,12 @@ Load only the reference file for the active mode.
 5. **Preserve unverified assumptions**: Explicitly label inferences, guesses, or external state that might drift before resume.
 6. **Add a single next action**: Give the exact first move the receiver should execute (command, file to inspect, or decision gate).
 
-### Mode 2: Resume (Validate Before Acting)
+### Mode 2: Resume & Multi-Worker Synthesis (Validate Before Acting)
 1. Read `references/resume-protocol.md`.
 2. **Trust pointers, verify drift**: Check only volatile state that could have changed since the packet was written (e.g., `git status`, active branch/HEAD, or whether referenced files still exist). Do **not** re-read every already-inspected file blindly.
-3. **Surface contradictions immediately**: If current repo state contradicts `decisions_locked` or `artifacts_changed`, stop and report the mismatch before editing.
-4. **Execute `next_action`** cleanly from the verified baseline.
+3. **Reconcile multi-worker conflicts directly**: When merging packets from 2–4 parallel subagents, if two workers disagree on a fact, root cause, or file state, verify directly at `file:line` on the parent model—never average or guess.
+4. **Surface contradictions immediately**: If current repo state contradicts `decisions_locked` or `artifacts_changed`, stop and report the mismatch before editing.
+5. **Execute `next_action`** cleanly from the verified baseline.
 
 ## Optional `poteto-mode` Harmony
 

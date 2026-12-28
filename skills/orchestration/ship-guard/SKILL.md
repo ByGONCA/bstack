@@ -30,9 +30,11 @@ Provide **one reliable parent slash command** to take work from "looks done" to 
    - Confirm the change solves the user's actual goal with the **smallest coherent diff** (no dead code, leftover debug prints, or unrelated churn).
    - If `poteto-mode` is active, apply its simplicity and `Prove It Works` standards.
 
-3. **Real Verification (Tests + Backend Proof)**
+3. **Real Verification (Tests + Backend/UI Proof)**
    - Run the project's actual validation, typecheck, build, and test commands.
    - Whenever API routes, server actions, workers, queues, auth, or database/persistence logic changed, invoke **`backend-verify`** (`/backend-verify`) to produce the `PROVEN` | `MOCKED` | `UNVERIFIED` matrix.
+   - Whenever auth, RLS, secrets, file uploads, webhooks, or payment logic changed, run **`security-audit`** (`/security-audit`) before signing off.
+   - In `full` mode, when frontend layout, styling, or interactive UI changed, run a targeted **`ui-alignment-ruler`** / **`ui-anti-slop`** check before signing off.
 
 4. **Independent Zero-Context Review (`/cold-review`)**
    - Invoke **`cold-review`** using **fresh, read-only** specialist subagents with zero chat history.
@@ -56,7 +58,7 @@ Provide **one reliable parent slash command** to take work from "looks done" to 
 ## Optional `poteto-mode` Harmony
 
 Works standalone on any provider. When `poteto-mode` is active:
-- Honor `worker.md` kickoff line on spawned subagents (`subagent-designer` / `cold-review`) and `pstack-models.mdc` role tiers (`model-routing`).
+- Honor `worker.md` kickoff line on spawned subagents (`subagent-designer` / `cold-review`) and the host's configured role tiers (`model-routing`).
 - Keep the final verdict short, declarative, and grounded in real evidence—no celebratory claims without proof.
 
 ## Constraints
@@ -73,9 +75,11 @@ Works standalone on any provider. When `poteto-mode` is active:
 ## References
 
 - Composed skills:
-  - `skills/orchestration/worktree-merge-curator/` — parallel worktree curation & overlap merging
-  - `skills/engineering/backend-verify/` — real backend proof matrix (`PROVEN` | `MOCKED` | `UNVERIFIED`)
-  - `skills/orchestration/cold-review/` — zero-context read-only specialist bug/error/security review
-  - `skills/orchestration/model-routing/` — cost/quality tier selection (`light`/`standard`/`heavy`/`diverse-panel`)
-  - `skills/orchestration/subagent-designer/` — fresh builder briefs for fix rounds
-  - `skills/orchestration/context-handoff/` — compact packets between stages/fix rounds
+  - `worktree-merge-curator` — parallel worktree curation & overlap merging
+  - `backend-verify` — real backend proof matrix (`PROVEN` | `MOCKED` | `UNVERIFIED`)
+  - `security-audit` — deterministic secret/sink scan + OWASP/auth/RLS audit
+  - `ui-alignment-ruler` / `ui-anti-slop` — conditional frontend alignment & polish gate
+  - `cold-review` — zero-context read-only specialist bug/error/security review
+  - `model-routing` — cost/quality tier selection (`light`/`standard`/`heavy`/`diverse-panel`)
+  - `subagent-designer` — fresh builder briefs for fix rounds
+  - `context-handoff` — compact packets between stages/fix rounds

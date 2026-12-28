@@ -1,49 +1,62 @@
-# Delegation Brief Template
+# Delegation Brief Templates (By Worker Archetype)
 
-Use this template for **Mode 2 (Brief)**. Every brief must stand alone so a **fresh** subagent with zero access to the parent conversation can execute it cleanly and return a compact, verifiable report.
+Pick the archetype that matches the task. Every brief must stand alone so a **fresh** worker with zero parent chat history succeeds on the first try.
 
-## Canonical Brief
+## Archetype A — Read-Only Researcher / Auditor (`light` or `standard`, `workspace: inherit`)
 
 ```markdown
-<!-- Optional poteto-mode hook: include ONLY if poteto-mode is installed/active -->
+<!-- Optional poteto-mode hook: include ONLY if poteto-mode is active -->
 Read <absolute-path-to-poteto-mode>/worker.md before anything else.
 
 ## Goal
-<1–2 sentences: what must be true when this task is done, and why.>
+Audit/inspect <exact subsystem or question> and return verified findings so the parent can decide.
 
-## Context (Pointers, Not Dumps)
-- Repo / workspace: `<absolute path>`
-- Target files / symbols:
-  - `<path/to/file.ext>` (`<line range or symbol>`)
-- Relevant constraints / prior decisions:
-  - <Constraint or prior report finding in 1 line>
-- Prior state (if retry/follow-up):
-  - <Exact report summary or branch/SHA from previous attempt>
+## Context & Read Budget
+- Workspace: `<absolute path>`
+- Inspect ONLY: `<exact dirs/files>` (skip `node_modules`, build outputs, and unrelated modules)
+- Read budget: stop once the question is answered; do not scan unrelated files.
 
 ## Scope & Isolation
-- **Allowed to write**: `<exact file(s), dir, or "none (read-only)">`
-- **Do not touch**: `<shared files, unrelated modules, or other workers' slices>`
-- **If shared state appears**: stop and report `BLOCKED` instead of editing concurrently.
+- **Allowed to write**: `none (read-only)`
+- **If blocked or missing context**: stop immediately and return `BLOCKED`.
 
-## Done Predicate & Verification
-- Done when: <Observable, binary condition>
-- Verify by running:
-  - `<exact command(s)>`
-- (For measurements/benchmarks) Record: exact SHA/version, sample count, what one sample is, and execution order.
+## Verification
+- Ground every finding in exact `file:line` (and real command output if read-only checks ran).
 
-## Required Report Format
-Return one concise report:
+## Required Report Format (<=25 lines)
 - **Status**: `PASS` | `ISSUES` | `BLOCKED`
-- **Evidence**: <Exact command output summary and/or file:line references>
-- **Changed files**: <List or "none">
-- **Findings / Issues**: <List EVERY proven defect, not just the first>
-- **Unverified / Gaps**: <Explicitly name anything you could not check>
+- **Findings (`P0 → P1 → P2`)**: `file:line` — concrete evidence — 1-line fix direction
+- **Unverified / Gaps**: what could not be checked
 ```
 
-## Quick Checklist Before Dispatching
-- [ ] Can a fresh agent understand the task without reading the parent chat?
-- [ ] Are file paths exact and small enough to avoid loading junk into context?
-- [ ] Is write scope strictly disjoint from every other running worker?
-- [ ] Is there an objective command or check proving completion?
-- [ ] If `poteto-mode` is active, is the `worker.md` kickoff line first?
-- [ ] If the task is trivial (1–2 edits/reads), should it stay in the main thread instead of spawning a subagent?
+## Archetype B — Bounded Implementer / Test Writer (`standard`, isolated `share`/`branch` if parallel)
+
+```markdown
+<!-- Optional poteto-mode hook: include ONLY if poteto-mode is active -->
+Read <absolute-path-to-poteto-mode>/worker.md before anything else.
+
+## Goal
+<1–2 sentences: exact behavior or interface that must work when done.>
+
+## Context (Pointers, Not Dumps)
+- Workspace: `<absolute path>`
+- Target files / symbols: `<path/to/file.ext>` (`<symbol or line range>`)
+- Locked decisions / contract: <exact function signature, schema, or rule>
+- Prior failure (if retry): <1–3 line summary of why the previous attempt failed>
+
+## Scope & Isolation
+- **Allowed to write**: `<exact disjoint file(s) or dir>`
+- **Do not touch**: `<shared files, unrelated modules, other workers' slices>`
+- **If shared state or ambiguity appears**: stop and return `BLOCKED` instead of guessing.
+
+## Done Predicate & Verification
+- Done when: <observable, binary condition>
+- Verify by running: `<exact test/lint/build command(s)>`
+- Never claim `PASS` unless the command actually ran and exited 0.
+
+## Required Report Format
+- **Status**: `PASS` | `ISSUES` | `BLOCKED`
+- **Changed files**: `<list>`
+- **Verification**: `<exact command + pass/fail counts>`
+- **Issues / Unverified gaps**: `<every remaining issue or gap>`
+```

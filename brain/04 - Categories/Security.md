@@ -2,13 +2,13 @@
 title: Security Category
 type: category
 category_id: security
-status: active-empty
+status: active
 ---
 
 # Security
 
 - **Directory**: `skills/security/`
-- **Status**: Active directory, **0 implemented skills** (foundation only)
+- **Status**: Active (**1 implemented skill**)
 
 ## Purpose
 Security reviews, threat analysis, secure coding, secrets management, and vulnerability assessment.
@@ -34,4 +34,6 @@ Security reviews, threat analysis, secure coding, secrets management, and vulner
 [[Engineering]] · [[Core]] · [[Categories Index]]
 
 ## Existing Skills
-*None implemented yet.* Track future additions in [[Skill Registry]].
+- `security-audit` — Deterministic secret/sink scanner (`scan-security.mjs`) plus targeted OWASP, AuthN/AuthZ, RLS, injection, SSRF, and upload audit (`/security-audit`).
+
+Track future additions in [[Skill Registry]].

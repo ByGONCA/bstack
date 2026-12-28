@@ -6,6 +6,7 @@ Read only when running a specific retrieval pattern or resolving stale/conflicti
 
 | Task | Load Path | Skip by Default |
 |---|---|---|
+| **Pre-action check (any non-trivial edit)** | L0 (`Home.md` / `Project Context.md`) → matching domain note / Standing Rules / active ADR (<=3 reads total) | Archive, unrelated domains, full history |
 | Locate known API | `Context Index` → API canonical doc | Research, Archive, unrelated services |
 | Modify feature/module | `Project Context` (L0) → `Navigation Map` → domain architecture (L1) → module doc + linked ADR (L2) | Full history, unrelated domains |
 | Impact analysis ("what breaks if X changes?") | X's canonical doc → search Backlinks / `depends_on:` for `[[X]]` | Full-vault prose reading |

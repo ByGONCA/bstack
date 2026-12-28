@@ -1,6 +1,6 @@
 ---
 name: ui-anti-slop
-description: Strip AI UI clutter ("AI slop"), lock semantic tokens with Light/Dark parity, enforce noise/divider/radius budgets, check WCAG AA contrast, and remove dead CSS. Use when UI feels cheap, generic, or overly boxed; full builds use ui-design-orchestrator. Not for layout/wiring (responsive-layout-architect), alignment (ui-alignment-ruler), or motion (ui-motion-craft).
+description: Strip AI UI clutter, lock semantic tokens with Light/Dark parity, enforce noise/divider/radius budgets, check WCAG AA contrast, and remove dead CSS. Use when UI looks generic or boxy; not for layout/wiring, alignment, or motion.
 license: MIT
 metadata:
   author: Bstack

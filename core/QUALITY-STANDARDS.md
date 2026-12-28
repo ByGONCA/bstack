@@ -6,7 +6,7 @@ Every future skill added to `skills/<category>/<skill-name>/` must meet these mi
 - Must begin with YAML frontmatter enclosed by `---`.
 - Required fields per [Agent Skills specification](https://agentskills.io/specification):
   - `name`: lowercase letters (`a-z`), numbers (`0-9`), and hyphens (`-`) only; max 64 chars; must not start or end with `-`; must match the parent folder name exactly.
-  - `description`: non-empty, max 1024 chars, stating both **what** the skill does and **when** to use it.
+  - `description`: non-empty, spec ceiling 1024 chars, **Bstack target `<=400` chars** (validator warns above 400 chars to keep always-loaded startup context under the `2200` tok warning / `2800` tok hard ceiling). State what the skill does, when to use it, and explicit negative boundaries (`Not for ...`).
 - Optional standard fields only: `license`, `compatibility` (max 500 chars), `metadata` (string-to-string map), `allowed-tools` (experimental, space-separated string).
 - Avoid proprietary frontmatter fields in canonical `SKILL.md` files.
 
@@ -29,13 +29,12 @@ Every future skill added to `skills/<category>/<skill-name>/` must meet these mi
 ## 6. Completion Criteria
 - Observable, checkable conditions proving the skill's task is done.
 
-## 7. Relevant References
-- Link only to files, scripts, or official specifications that actually exist.
-- Place bulky background material in `references/` so `SKILL.md` stays concise.
+## 7. Relevant References & Size Budget
+- Link only to files, scripts, or official specifications that actually exist inside the skill directory (`references/`, `scripts/`, `assets/`), so installed flat copies stay self-contained.
+- Keep `SKILL.md` concise (`<=300` lines target; `500` lines hard error in `validate.mjs`). Place bulky background material in `references/`.
 
-## 8. No Unnecessary Duplication
-- Do not copy `core/PRINCIPLES.md` verbatim into every skill.
-- Reference shared standards instead of restating them.
+## 8. Self-Contained & Lean
+- Do not bloat `SKILL.md` with generic boilerplate or repo-only paths that break when installed flat into `~/.cursor/skills/<name>/` or `~/.claude/skills/<name>/`.
 
 ## 9. Testable Behavior
 - Each skill should have at least one planned behavioral evaluation case under `evaluations/test-cases/` (using `templates/EVALUATION-TEMPLATE.md`) specifying input, expected observable behavior, and failure conditions.
@@ -46,6 +45,7 @@ Run:
 
 ```powershell
 node scripts/validate/validate.mjs
+node scripts/sync/gen-registry.mjs --check
 ```
 
 A skill is not ready for installation while validation reports errors.

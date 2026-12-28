@@ -24,9 +24,11 @@ Task: Modify authentication refresh logic.
 ```
 
 ### Token Efficiency Rules
-- Route directly via `Navigation Map` and `Context Index` instead of full-vault scans.
+- **Frontmatter `summary:` (1 sentence, <=140 chars)**: Give every canonical note a crisp `summary:` (plus `type`, `status`, `updated`, `tags`) so indexers (`build-context-index.mjs`) and agents know *what the note says* without reading its body.
+- **Inverted-Pyramid Top-Load**: Put `TL;DR`, `Standing Rules`, `Key Decisions`, and `Constraints` in the **first 15–30 lines**; put history, rationale, and deep examples below the fold (`L2`/`L3`). Reading lines 1–30 should answer 80% of lookups.
+- **Hard L0 Cap (`<=200` lines)**: Keep `Home.md` / `Project Context.md` / `Navigation Map.md` compact so agents never suffer rules bloat.
+- Route directly via `Navigation Map` and `Context Index` (or `build-context-index.mjs --query`) instead of full-vault scans.
 - Keep one canonical source per subject; link instead of duplicating.
-- Keep metadata concise and omit unused properties.
 - Exclude historical/archived context (`99 - Archive/`) from default retrieval paths.
 - Never omit load-bearing constraints, security boundaries, or decisions solely to save tokens.
 

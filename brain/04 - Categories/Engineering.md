@@ -8,7 +8,7 @@ status: active
 # Engineering
 
 - **Directory**: `skills/engineering/`
-- **Status**: Active (**7 implemented skills**)
+- **Status**: Active (**10 implemented skills**)
 
 ## Purpose
 Software architecture, debugging, implementation, testing, performance, and reliability.
@@ -43,5 +43,8 @@ Software architecture, debugging, implementation, testing, performance, and reli
 - `obsidian-vault-auditor` — Independent 7-dimension audit, severity classification, and post-change verification.
 - `responsive-layout-architect` — Pre-code viewport × app-shell matrix, container-query sidebar sync, extreme content resilience, and Real App Wiring Gate (no fake HTML-only components).
 - `backend-verify` — Real backend verification (`/backend-verify`) across happy path + persistence, boundaries, error paths, auth/RLS, idempotency, and server logs (`PROVEN` | `MOCKED` | `UNVERIFIED`).
+- `db-migration-guard` — Zero-downtime database migration review catching table locks, unsafe drops/renames, backfill hazards, missing indexes, RLS gaps, and rollback traps.
+- `debug-root-cause` — Hypothesis-driven root-cause debugging and performance investigation with deterministic reproduction, invariant tracing, and before/after proof.
+- `codebase-research` — Deep repository exploration, hidden bug-hunting, contract drift detection, and code-anchored opportunity mapping using parallel read-only specialist lenses.
 
 Track all native skills in [[Skill Registry]].

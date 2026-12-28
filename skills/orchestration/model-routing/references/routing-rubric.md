@@ -1,30 +1,26 @@
 # Task-to-Tier Routing Rubric
 
-Use this table to keep smaller models productive **without** degrading correctness.
+## Subagent ROI Thresholds
+- **Skip subagent (`direct`)**: <=3 known files, <150 lines changed, or simple lookup.
+- **Skip LLM (`script`)**: Deterministic formatting, linting, counting, scanning, or registry generation.
+- **Spawn subagent**: >=4 files to inspect/edit, heavy log/doc search that would bloat parent context, or 2–4 independent parallel lanes.
 
 ## Routing Matrix
 
-| Task Type | Recommended Tier | Keep on Parent? | Required Guardrail |
+| Task Type | Recommended Tier | Workspace | Required Guardrail |
 |---|---|---|---|
-| Deterministic rename, lint, format, count | **Script (no LLM)** | Yes (run command) | Exit code + diff |
-| 1–2 small edits in known file | **Direct (parent)** | Yes (avoid spawn overhead) | Verify edit |
-| Repo scan, file lookup, log/test triage | **`light`** | Summary only | Exact search goal; return `file:line` pointers, not dumps |
-| Mechanical edits following an approved spec | **`light`** | Diff review | Exact file paths + automated test/build check |
-| Boilerplate unit tests from explicit behavior list | **`light`** | Assert review | Run test suite; confirm tests fail on broken behavior |
-| Docs/README sync from verified facts | **`light`** | Fact check | Link check / exact file citations |
-| Feature implementation across multiple files | **`standard`** | Plan & final review | Targeted tests + diff inspection |
-| Non-trivial bug fix (unclear root cause) | **`standard` → `heavy`** | Diagnosis & sign-off | Repro test proving root cause fixed |
-| Auth, security, permissions, migrations, data deletion | **`standard` / `heavy`** | Mandatory | Strict review + human gate for irreversible ops |
-| Contested architecture or high-stakes critique | **`diverse-panel`** | Final decision | Compare disagreements across model families |
+| Deterministic lint, scan, format, count | **Script (no LLM)** | Local | Exit code + diff |
+| 1–3 known files / small edit | **Direct (parent)** | Local | Verify edit directly |
+| File inventory, doc drift sweep, log triage | **`light`** | `inherit` (read-only) | Exact scope + `<=25`-line `file:line` report |
+| Multi-file codebase or web research lens | **`standard`** *(or `light` for pure inventory)* | `inherit` (read-only) | Parent spot-checks P0/P1 citations |
+| Bounded code implementation from approved spec | **`standard`** | `share`/`branch` if parallel | Exact interface + must run tests/build |
+| Writing targeted unit/regression tests | **`standard`** | Disjoint test file | Confirm test fails without fix & passes with it |
+| Ambiguous root-cause debugging / concurrency | **`heavy`** | Parent or isolated | Repro before/after proof |
+| Security, auth/RLS, billing, prod migrations | **`heavy`** | Parent mandatory | Independent verification + human gate |
+| High-stakes critique / contested architecture | **`diverse-panel`** | Read-only isolated | Parent reconciles disagreements |
 
-## The 4 Quality Rules for Using `light`
-1. **Tight brief beats big model**: Give exact paths, examples, and forbidden edits. Vague prompts waste more tokens on cheap retries than one good `standard` run.
-2. **One artifact, one check**: Every `light` task ends with a binary check (`node --test`, `tsc`, validator, grep count, or exact diff).
-3. **One strike for reasoning failures**: If `light` misunderstands the problem or breaks invariants, escalate immediately to `standard` with a fresh brief carrying the prior report.
-4. **Never delegate judgment blindly**: Let `light` gather evidence and draft bounded changes; keep framing, trade-offs, and final approval on the parent model.
-
-## Anti-Patterns
-- Using `heavy` to grep files, read long logs, or run repetitive test commands.
-- Sending a vague "improve this module" prompt to `light` with no spec or test.
-- Retrying a failing `light` worker 3–5 times instead of escalating once.
-- Dropping `light` workers onto security, billing, or irreversible migrations.
+## Quality Guardrails for Delegated Tiers
+1. **Tight brief beats retries**: Include exact paths, explicit read budget, forbidden edits, and binary verification command.
+2. **Use `standard` (not `light`) for real code generation**: Balanced mid-tier models write clean, passing code on try 1 while still saving strong-model quota; ultra-light models often burn more tokens in fix loops.
+3. **1-strike escalation**: On any reasoning or invariant failure, promote immediately one tier up in a **fresh** subagent with the prior report attached.
+4. **Parent owns truth**: Never relay a worker's `PASS` without checking the actual diff or command output.

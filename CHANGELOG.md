@@ -10,20 +10,39 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Sem
   - `core/`: `bstack-mode` (`/bstack-mode` thin lazy-loading router), `dictation-intent` (conditional voice-dictation/Wispr Flow decoder)
   - `engineering/`: `backend-verify` (`/backend-verify` 6-dimension proof matrix)
   - `orchestration/`: `subagent-designer`, `workflow-architect`, `context-handoff`, `model-routing`, `cold-review` (`/cold-review`), `worktree-merge-curator` (`/merge-worktrees`), `ship-guard` (`/ship-guard` `quick`/`full`)
-- Planned evaluation suites for all 10 new skills under `evaluations/test-cases/`.
-- Context budget & local reference checks in `scripts/validate/validate.mjs` (`alwaysLoadedEstTokens` ceiling, `>400` char description warning, `>300`/`>500` line limits, `references/`/`scripts/` existence check).
+- *(Also recorded for completeness: the **5 UI Design Pipeline skills** added prior to this batch — `engineering/responsive-layout-architect`, `design/ui-anti-slop`, `design/ui-alignment-ruler`, `design/ui-motion-craft`, and `orchestration/ui-design-orchestrator` — bringing the total from 7 Obsidian skills to 12, then +10 = **22 native skills**.)*
+- **4 new domain skills** bringing Bstack to **26 native skills** across all 6 categories (zero empty categories left):
+  - `security/security-audit` (`/security-audit` — deterministic `scan-security.mjs` secret/sink scanner + OWASP/auth/RLS/SSRF/upload review, wired into `/ship-guard` and `/bstack-mode`, with regression tests in `scripts/tests/security-scanner.test.mjs`)
+  - `product/spec-architect` (`/spec` — lean, verifiable feature specs with non-goals, acceptance criteria, edge-case matrix, and vertical slices)
+  - `engineering/db-migration-guard` (zero-downtime SQL/ORM migration safety, expand-contract phasing, lock/index/RLS checks)
+  - `engineering/debug-root-cause` (hypothesis-driven root-cause debugging & performance profiling with before/after proof)
+- Declarative `explicit_only_allowlist` in `config/bstack.yml` (`bstack-mode`, `dictation-intent`, `deep-research`, `codebase-research`, `idea-forge`) wired into `scripts/install/install.mjs --explicit-only` and validated/measured (`explicitOnly~=<n>tok`) in `scripts/validate/validate.mjs`.
+- **3 new Research & Ideation skills** bringing Bstack to **29 native skills** across all 6 categories:
+  - `engineering/codebase-research` (deep repo exploration, hidden bug-hunting, drift detection, and opportunity mapping with 4 parallel read-only subagent lenses)
+  - `core/deep-research` (primary-source web/docs/ecosystem research with version/date tracking, mandatory counter-evidence, confidence labels, and parallel option comparison)
+  - `product/idea-forge` (5-lens divergent-then-convergent ideation with anti-slop kill filter and `Quick Win`/`Big Bet`/`Wildcard` portfolio)
+- **Zero-scan Obsidian context engineering** (`skills/engineering/obsidian-context-engineering/scripts/build-context-index.mjs` + tests in `scripts/tests/obsidian-scripts.test.mjs`): deterministic ranked `--query` / `--markdown` / `--limit` indexer (excludes `Archive/` by default), plus YAML `summary:` (`<=140` chars) and **Inverted-Pyramid Top-Load** (rules/TL;DR in lines 1–30) across `obsidian-context-engineering`, `obsidian-vault-architect`, `obsidian-design-system`, and `obsidian-knowledge-extractor`.
+- **Compact 1-line Micro-Trace convention** (`core/PRINCIPLES.md` Principle 11, `bstack-mode`, `SKILL-TEMPLATE.md`, Obsidian, subagent, research, and gate skills): standardized ultra-short (~8–18 token) observable status lines (`Obsidian: updated/recalled ...`, `Subagent: <role> (<model/tier>, <mode>) — <scope>`, `Research/Gate: ...`) so users clearly see Bstack working without token bloat.
+- **Obsidian proactive memory loop v1.1.0 upgrade** (`obsidian-knowledge-extractor`, `obsidian-context-engineering`, `obsidian-orchestrator`, `obsidian-vault-architect`, `obsidian-setup`, `bstack-mode`): added proactive mid-chat capture of standing user rules/preferences/corrections with superseding hygiene, mandatory fast Pre-Action Recall Gate (`<=3` reads from L0 `<=200` lines + Context Capsules), Session Closeout micro-check, and an optional 4-line Project Memory Hook in `/obsidian-setup` for `AGENTS.md`.
+- **Subagent & orchestration v1.1.0 upgrade** (`model-routing`, `subagent-designer`, `workflow-architect`, `context-handoff`, `cold-review`): added Subagent ROI gate & real `standard` vs `light` economics, 3 worker archetype brief templates, deterministic `skills/orchestration/subagent-designer/scripts/lint-brief.mjs` linter (+ `scripts/tests/subagent-brief-lint.test.mjs`), 2–4 worker fan-out cap & partial-failure recovery, multi-worker conflict reconciliation, diff-size lens sizing, and false-positive killer bar.
+- **`orchestration/obsidian-setup`** (`/obsidian-setup` interactive, zero-destruction setup wizard for creating or safely upgrading AI Obsidian vaults after read-only inspection, targeted questions, dry-run preview, and `audit-vault.mjs` verification), bringing Bstack to **30 native skills**.
+- Enabled `--explicit-only` (`disable-model-invocation`) support in `adapters/antigravity/adapter.json` and tightened allowlisted skill descriptions so `--explicit-only` startup footprint drops to `~225 tok` (or `~80 tok` with hub + dictation only).
+- Planned evaluation suites for all 30 native skills under `evaluations/test-cases/`.
+- Context budget & local reference checks in `scripts/validate/validate.mjs` (`alwaysLoadedEstTokens` ceiling, `>400` char description warning, `>300`/`>500` line limits, `references/`/`scripts/` existence check, `platforms.yml` ↔ `adapter.json` parity check).
 - Opt-in `--explicit-only` flag in `scripts/install/install.mjs` injecting `disable-model-invocation: true` **only** in installed copies for supporting adapters (`claude-code`, `cursor`), keeping canonical `SKILL.md` files provider-agnostic and `bstack-mode`/`dictation-intent` auto-invocable.
-- Deterministic Skill Registry generator `scripts/sync/gen-registry.mjs` (with `--check` drift gate in CI).
-- GitHub Actions workflow `.github/workflows/ci.yml` running validator, registry check, and `node:test`.
+- Deterministic registry & category index generator `scripts/sync/gen-registry.mjs` (with `--check` drift gate in CI).
+- GitHub Actions workflow `.github/workflows/ci.yml` running validator, registry check, and `node:test` on both `ubuntu-latest` and `windows-latest`.
 - `--summary` and `--limit <n>` output capping flags in `audit-vault.mjs` and `graph-report.mjs`.
+- `ADR-0007 Active-Skills Governance and Context Budget` (superseding `ADR-0006 Foundation-Only Scope`).
 
 ### Fixed
 - **A1:** `scripts/install/install.mjs` now rejects symlinks on `destRoot` and **every** intermediate directory segment down to `destFile` in copy mode.
 - **A2:** `scripts/install/install.mjs` safely removes orphaned files and orphaned skills during `--sync` only when destination hashes still match baseline (preserving locally edited files as conflicts).
 - **A3:** `scripts/validate/validate.mjs` enforces the `alwaysLoadedEstTokens` ceiling, counts `description` even when `name` is missing, ignores fenced code blocks when checking local refs, and fixes trailing-newline line counts.
 - **A4:** `scripts/lib/yaml-lite.mjs` rejects trailing unconsumed YAML lines, unsupported flow collections/anchors/aliases/tags, and unsupported block scalar indicators.
-- Tightened `description` across all 22 skills to `<=400` chars (`alwaysLoaded~=1819tok`, 0 validator warnings).
-- Fixed stale skill counts in `README.md`, `skills/README.md`, `brain/Home.md`, and `obsidian-orchestrator/SKILL.md`.
+- Tightened `description` across all 22 skills to `<=400` chars (0 validator warnings, well below the `2200` tok warn / `2800` tok error ceiling).
+- Fixed P0/P1 bugs across `audit-vault.mjs` (non-`.md` embeds/canvas/subpath links, modern API secret formats, canvas node validation, `missingNavPaths` exit code), `graph-report.mjs` (empty relation lists, `--limit` capping on typed/reverse maps, `reverseRelations`), `ruler-overlay.js` (direct text node alignment + safe selector handling), `install.mjs` (empty subdir cleanup on orphan removal, moved-skill safety on `--category` sync), and `yaml-lite.mjs` (strict quote parsing & multi-blank folded scalars).
+- Fixed stale skill counts, phase labels, and workflow commands across `README.md`, `AGENTS.md`, `docs/`, `core/`, `adapters/`, `evaluations/`, and `brain/`.
 
 ## [0.4.0] - 2026-12-27
 

@@ -6,7 +6,7 @@ import { parseFrontmatter, validateSkillFrontmatter } from "../lib/frontmatter.m
 test("parses standard Agent Skills frontmatter with quoted strings and string metadata", () => {
   const md = `---
 name: sample-skill
-description: "Handles \"quoted\" descriptions: safely."
+description: "Handles \\"quoted\\" descriptions: safely."
 license: MIT
 metadata:
   author: Bstack
@@ -92,4 +92,13 @@ test("rejects trailing unconsumed content and unsupported YAML syntax", () => {
 test("parses quoted list scalars containing colons as strings, not objects", () => {
   const parsed = parseYaml('items:\n  - "foo: bar"\n  - \'baz: qux\'\n');
   assert.deepEqual(parsed.items, ["foo: bar", "baz: qux"]);
+});
+
+test("rejects escaped-end unterminated quotes and trailing tokens after quoted strings, and folds multi-blank lines cleanly", () => {
+  assert.throws(() => parseYaml('bad: "hello\\"\n'), /Unterminated quoted string/);
+  assert.throws(() => parseYaml('bad: "a" "b"\n'), /Unexpected trailing characters/);
+  assert.throws(() => parseYaml("bad: 'a' 'b'\n"), /Unexpected trailing characters/);
+
+  const folded = parseYaml("desc: >-\n  Para one\n\n\n  Para two\n");
+  assert.equal(folded.desc, "Para one\n\n\nPara two");
 });

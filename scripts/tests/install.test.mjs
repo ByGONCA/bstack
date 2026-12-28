@@ -173,6 +173,51 @@ test("explicit-only injects disable-model-invocation only in installed copies fo
     const synced = runInstall({ repoRoot: repo, platform: "cursor", dest, syncOnly: true });
     assert.deepEqual(synced.platforms[0].updated, []);
     assert.match(fs.readFileSync(path.join(dest, "demo-skill", "SKILL.md"), "utf8"), /^disable-model-invocation: true$/m);
+
+    // Custom explicit_only_allowlist in config/bstack.yml keeps listed skills auto-invocable
+    fs.appendFileSync(
+      path.join(repo, "config", "bstack.yml"),
+      "explicit_only_allowlist:\n  - bstack-mode\n  - demo-skill\n"
+    );
+    const destCustom = makeTempDir("bstack-dest-custom-");
+    try {
+      runInstall({ repoRoot: repo, platform: "cursor", dest: destCustom, explicitOnly: true });
+      assert.doesNotMatch(fs.readFileSync(path.join(destCustom, "demo-skill", "SKILL.md"), "utf8"), /disable-model-invocation/);
+      assert.match(fs.readFileSync(path.join(destCustom, "sec-check", "SKILL.md"), "utf8"), /^disable-model-invocation: true$/m);
+    } finally {
+      fs.rmSync(destCustom, { recursive: true, force: true });
+    }
+  } finally {
+    fs.rmSync(repo, { recursive: true, force: true });
+    fs.rmSync(dest, { recursive: true, force: true });
+  }
+});
+
+test("sync removes orphaned skill directory including empty subdirs and does not delete moved skills on --category sync", () => {
+  const repo = createFixtureRepo();
+  const dest = makeTempDir("bstack-dest-");
+  try {
+    const refDir = path.join(repo, "skills", "engineering", "demo-skill", "references");
+    fs.mkdirSync(refDir, { recursive: true });
+    fs.writeFileSync(path.join(refDir, "guide.md"), "# Guide\n");
+
+    runInstall({ repoRoot: repo, platform: "cursor", dest });
+    assert.equal(fs.existsSync(path.join(dest, "demo-skill", "references", "guide.md")), true);
+
+    // Move sec-check from security -> engineering and sync only --category security: sec-check must NOT be deleted
+    fs.renameSync(
+      path.join(repo, "skills", "security", "sec-check"),
+      path.join(repo, "skills", "engineering", "sec-check")
+    );
+    const catSync = runInstall({ repoRoot: repo, platform: "cursor", dest, category: "security", syncOnly: true });
+    assert.equal(fs.existsSync(path.join(dest, "sec-check", "SKILL.md")), true);
+    assert.equal(catSync.platforms[0].updated.length, 0);
+
+    // Delete demo-skill completely from canonical repo -> sync should remove demo-skill dir including empty references/
+    fs.rmSync(path.join(repo, "skills", "engineering", "demo-skill"), { recursive: true, force: true });
+    const fullSync = runInstall({ repoRoot: repo, platform: "cursor", dest, syncOnly: true });
+    assert.equal(fullSync.platforms[0].updated.includes("demo-skill (removed)"), true);
+    assert.equal(fs.existsSync(path.join(dest, "demo-skill")), false);
   } finally {
     fs.rmSync(repo, { recursive: true, force: true });
     fs.rmSync(dest, { recursive: true, force: true });

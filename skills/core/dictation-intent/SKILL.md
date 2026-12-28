@@ -1,6 +1,6 @@
 ---
 name: dictation-intent
-description: Resolve likely voice-dictation errors (Wispr Flow, speech-to-text, mixed PT/EN phonetic swaps, garbled tech terms) into the user's true intent using repo and conversation context. Activate ONLY when a prompt contains probable transcription/homophone errors; skip on clean, well-formed prompts.
+description: Resolve likely voice-dictation/Wispr Flow errors (mixed PT/EN swaps, garbled tech terms) from repo context. Activate only on probable transcription errors; skip clean prompts.
 license: MIT
 metadata:
   author: Bstack

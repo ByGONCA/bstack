@@ -6,11 +6,13 @@ Load this file only when deciding borderline durability, formatting provenance, 
 
 | Save (Durable) | Discard (Ephemeral) |
 |---|---|
-| Architectural decision & rejected alternatives | Routine formatting or typo fixes |
-| Non-obvious bug root cause + prevention rule | Step-by-step failed debug dead ends with no lesson |
-| Verified contract, constraint, or security boundary | Temporary local logs or command retries |
-| Project status change or new dependency | Information already obvious in code comments/git diff |
-| Reusable pattern sanitized for Global Knowledge | Restating the prompt or creating a "Task Summary" note |
+| **Standing user directive / preference** (*"always/never do X"*, workflow rule) | One-off task instruction valid only for this single turn |
+| **User correction** preventing a repeated AI mistake | Routine formatting or typo fixes |
+| Architectural decision & rejected alternatives | Step-by-step failed debug dead ends with no lesson |
+| Non-obvious bug root cause + prevention rule | Temporary local logs or command retries |
+| Verified contract, constraint, or security boundary | Information already obvious in code comments/git diff |
+| Project status change or new dependency | Restating the prompt or creating a "Task Summary" note |
+| Reusable pattern sanitized for Global Knowledge | Raw conversational chat dumps |
 
 ## 2. Provenance Markers
 

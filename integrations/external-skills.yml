@@ -182,4 +182,14 @@ external_skills:
     license: verify-upstream
     local_install_status: installed-antigravity
     local_path: ~/.gemini/config/skills/poteto-help
-    compatibility_status: unverified-full-runtime
+    compatibility_status: compatible-agentskills-frontmatter
+  - id: skill-creator
+    external_source: anthropics/skills (external authoring tool)
+    original_name: skill-creator
+    description: Guides creating, editing, evaluating, and optimizing Agent Skills (trigger descriptions, progressive disclosure, and eval design).
+    category: core
+    version_or_commit: upstream-external
+    license: verify-upstream
+    local_install_status: installed-antigravity
+    local_path: ~/.gemini/config/skills/skill-creator
+    compatibility_status: compatible-agentskills-frontmatter

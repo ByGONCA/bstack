@@ -7,4 +7,4 @@
 - **Out of scope**: Visual design tokens (`design/`), technical implementation (`engineering/`), multi-agent scheduling (`orchestration/`).
 
 ## Current Status
-Empty (foundation only). No functional skills implemented yet.
+Active (**2 implemented skills**: `spec-architect`, `idea-forge`).

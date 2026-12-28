@@ -2,7 +2,7 @@
 
 Bstack is a public, open-source, multi-platform AI skills ecosystem designed around the open [Agent Skills specification](https://agentskills.io/specification).
 
-Current version: **`0.4.0`** (`active-skills` phase). Includes **22 native skills** across `skills/core/` (2), `skills/engineering/` (7), `skills/design/` (4), and `skills/orchestration/` (9), plus platform adapters, install/sync/validate tooling, and the Obsidian knowledge vault (`brain/`).
+Current version: **`0.4.0`** (`active-skills` phase). Includes **30 native skills** across all 6 categories: `skills/core/` (3), `skills/engineering/` (10), `skills/design/` (4), `skills/orchestration/` (10), `skills/security/` (1), and `skills/product/` (2), plus platform adapters, install/sync/validate tooling, and the Obsidian knowledge vault (`brain/`).
 
 ## Supported Platforms
 
@@ -40,7 +40,7 @@ npx skills add ByGONCA/bstack
 npx skills add ByGONCA/bstack --skill <skill-name>
 ```
 
-*(Note: `skills/` currently contains **22 native skills** in `0.4.0`: 2 in `core/`, 7 in `engineering/`, 4 in `design/`, and 9 in `orchestration/`. `templates/SKILL-TEMPLATE.md` is a template, not an installable skill.)*
+*(Note: `skills/` currently contains **30 native skills** across all 6 categories: 3 in `core/`, 10 in `engineering/`, 4 in `design/`, 10 in `orchestration/`, 1 in `security/`, and 2 in `product/`. `templates/SKILL-TEMPLATE.md` is a template, not an installable skill.)*
 
 ## Quick Commands (Windows PowerShell / macOS / Linux)
 

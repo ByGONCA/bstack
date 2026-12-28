@@ -3,14 +3,16 @@ title: ADR-0006 Foundation-Only Scope
 type: adr
 adr_id: ADR-0006
 date: 2026-12-27
-status: accepted
+status: superseded
+superseded_by:
+  - "[[ADR-0007 Active-Skills Governance and Context Budget]]"
 ---
 
 # ADR-0006: Foundation-Only Scope
 
 - **Decision ID**: ADR-0006
 - **Date**: 2026-12-27
-- **Status**: Accepted
+- **Status**: Superseded by [[ADR-0007 Active-Skills Governance and Context Budget]] (2026-12-28)
 
 ## Context
 The owner wants to author, define, and maintain individual domain-specific skills separately after the repository infrastructure is ready.

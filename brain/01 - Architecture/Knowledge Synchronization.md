@@ -20,7 +20,7 @@ Bstack avoids maintaining three drifting copies of the same facts by assigning s
 
 - **Changed a script, config, or adapter?** Update the matching `docs/` file and `brain/` note in the same change.
 - **Added or removed a category?** Update `config/categories.yml`, `skills/<category>/README.md`, `brain/04 - Categories/`, and run `validate.mjs`.
-- **Authored a new skill?** Add it to `skills/<category>/<skill-name>/`, register a row in [[Skill Registry]], and link it from its category page.
+- **Authored a new skill?** Add it to `skills/<category>/<skill-name>/`, run `node scripts/sync/gen-registry.mjs` to regenerate [[Skill Registry]] and [[Categories Index]], and link it from its category page.
 - **Made an architectural decision?** Add a new ADR under `brain/08 - Decisions/` and link it in [[ADR Index]].
 
 ## Detecting Outdated Documentation

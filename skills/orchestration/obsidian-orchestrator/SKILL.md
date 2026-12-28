@@ -4,7 +4,7 @@ description: Coordinate multi-step Obsidian Knowledge Engineering workflows by r
 license: MIT
 metadata:
   author: Bstack
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # Obsidian Orchestrator
@@ -38,6 +38,8 @@ Invoke **only** the skills required for the active scenario:
 | **D — Structural problem** | `vault-auditor` → `vault-architect` → `graph-engine` *(if links/edges change)* → `vault-auditor` *(verify fixes)* |
 | **E — Documentation design** | `design-system` → `vault-architect` *(only if organization affected)* → `vault-auditor` *(when appropriate)* |
 | **F — Graph maintenance** | `graph-engine` → `context-engineering` *(only if indexes/retrieval paths change)* → `vault-auditor` *(verify)* |
+| **G — Mid-chat standing rule / correction** | Fast-path directly to `knowledge-extractor` (update canonical note + 1-line confirmation; skip full orchestration) |
+| **H — Pre-action recall** | Fast-path directly to `context-engineering` (<=3 reads from L0 → domain note/ADR before acting) |
 
 For simple single-domain tasks, route directly to **one** skill and skip orchestration overhead.
 

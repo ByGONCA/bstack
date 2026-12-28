@@ -4,4 +4,4 @@ Store behavioral evaluation definitions created from `templates/EVALUATION-TEMPL
 
 Recommended naming: `<category>-<skill-name>-<case-id>.md` or `<category>-<skill-name>-suite.md`.
 
-Status: active (test suites present for Obsidian and UI/design native skills).
+Status: active (planned evaluation suites present for all 30 native skills across all 6 categories).

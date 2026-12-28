@@ -11,8 +11,17 @@ let limit = null;
 for (let i = 0; i < rawArgs.length; i++) {
   const a = rawArgs[i];
   if (a === "--summary") summaryOnly = true;
-  else if (a === "--limit" && i + 1 < rawArgs.length) limit = Math.max(0, Number.parseInt(rawArgs[++i], 10) || 0);
-  else if (!a.startsWith("-")) vaultArg = a;
+  else if (a === "--limit") {
+    if (i + 1 >= rawArgs.length || !/^\d+$/.test(rawArgs[i + 1])) {
+      console.error("Invalid or missing integer value for --limit.");
+      process.exit(1);
+    }
+    limit = Number.parseInt(rawArgs[++i], 10);
+  } else if (!a.startsWith("-")) vaultArg = a;
+  else {
+    console.error(`Unknown argument: ${a}`);
+    process.exit(1);
+  }
 }
 const vaultRoot = path.resolve(vaultArg);
 if (!fs.existsSync(vaultRoot) || !fs.statSync(vaultRoot).isDirectory()) {
@@ -35,12 +44,14 @@ function listFiles(dir, base = dir) {
 }
 
 function stripCode(md) {
-  return md.replace(/```[\s\S]*?```/g, "").replace(/`[^`\r\n]*`/g, "");
+  return md
+    .replace(/(`{3,}|~{3,})[\s\S]*?\1/g, "")
+    .replace(/`[^`\r\n]*`/g, "");
 }
 
 function extractTypedRelations(raw) {
   const rels = {};
-  const match = raw.match(/^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/);
+  const match = raw.match(/^---[ \t]*\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/);
   if (!match) return rels;
   const lines = match[1].split(/\r?\n/);
   let currentKey = null;
@@ -50,12 +61,15 @@ function extractTypedRelations(raw) {
       currentKey = keyMatch[1];
       const rest = keyMatch[2].trim();
       const inline = [...rest.matchAll(/\[\[([^\]]+)\]\]/g)].map((m) => m[1].split("|")[0].replace(/\\$/, "").split("#")[0].trim());
-      rels[currentKey] = inline;
+      if (inline.length > 0) rels[currentKey] = inline;
       continue;
     }
     if (currentKey && /^\s*-\s+/.test(line)) {
       const m = line.match(/\[\[([^\]]+)\]\]/);
-      if (m) rels[currentKey].push(m[1].split("|")[0].replace(/\\$/, "").split("#")[0].trim());
+      if (m) {
+        if (!rels[currentKey]) rels[currentKey] = [];
+        rels[currentKey].push(m[1].split("|")[0].replace(/\\$/, "").split("#")[0].trim());
+      }
       continue;
     }
     if (line.trim() !== "" && !/^\s*-\s+/.test(line)) currentKey = null;
@@ -77,13 +91,20 @@ for (const f of mdFiles) {
 
 function resolve(target) {
   const norm = target.replace(/\\/g, "/").replace(/\.md$/i, "").toLowerCase();
-  return byRel.get(norm) || (!norm.includes("/") ? (byBase.get(norm) || [])[0] : null) || null;
+  if (byRel.has(norm)) return byRel.get(norm);
+  if (!norm.includes("/")) return (byBase.get(norm) || [])[0] || null;
+  const suffix = `/${norm}`;
+  for (const [k, v] of byRel.entries()) {
+    if (k.endsWith(suffix)) return v;
+  }
+  return null;
 }
 
 const inbound = new Map(mdFiles.map((f) => [f, new Set()]));
 const outbound = new Map(mdFiles.map((f) => [f, new Set()]));
 const typedRelations = {};
 const reverseDependencies = {};
+const reverseRelations = {};
 let edgeCount = 0;
 
 for (const rel of mdFiles) {
@@ -91,11 +112,19 @@ for (const rel of mdFiles) {
   const typed = extractTypedRelations(raw);
   if (Object.keys(typed).length > 0) {
     typedRelations[rel] = typed;
-    for (const targetName of typed.depends_on || []) {
-      const target = resolve(targetName);
-      if (target) {
-        if (!reverseDependencies[target]) reverseDependencies[target] = [];
-        if (!reverseDependencies[target].includes(rel)) reverseDependencies[target].push(rel);
+    for (const [relType, targets] of Object.entries(typed)) {
+      for (const targetName of targets) {
+        const target = resolve(targetName);
+        if (!target) continue;
+        if (relType === "depends_on") {
+          if (!reverseDependencies[target]) reverseDependencies[target] = [];
+          if (!reverseDependencies[target].includes(rel)) reverseDependencies[target].push(rel);
+        }
+        if (relType !== "related") {
+          if (!reverseRelations[target]) reverseRelations[target] = {};
+          if (!reverseRelations[target][relType]) reverseRelations[target][relType] = [];
+          if (!reverseRelations[target][relType].includes(rel)) reverseRelations[target][relType].push(rel);
+        }
       }
     }
   }
@@ -129,6 +158,7 @@ const orphans = mdFiles.filter((f) => inbound.get(f).size === 0 && path.posix.ba
 const deadEnds = mdFiles.filter((f) => outbound.get(f).size === 0);
 
 const cap = (arr) => (limit === null ? arr : arr.slice(0, limit));
+const capObj = (obj) => (limit === null ? obj : Object.fromEntries(Object.entries(obj).slice(0, limit)));
 const output = summaryOnly
   ? {
       vaultRoot,
@@ -139,6 +169,7 @@ const output = summaryOnly
         deadEnds: deadEnds.length,
         typedRelationSources: Object.keys(typedRelations).length,
         reverseDependencyTargets: Object.keys(reverseDependencies).length,
+        reverseRelationTargets: Object.keys(reverseRelations).length,
       },
       topHubs: degreeList.slice(0, limit === null ? 5 : limit),
     }
@@ -149,8 +180,9 @@ const output = summaryOnly
       topHubs: degreeList.slice(0, limit === null ? 10 : limit),
       orphans: cap(orphans),
       deadEnds: cap(deadEnds),
-      typedRelations,
-      reverseDependencies,
+      typedRelations: capObj(typedRelations),
+      reverseDependencies: capObj(reverseDependencies),
+      reverseRelations: capObj(reverseRelations),
       ...(limit !== null ? { truncatedToLimit: limit } : {}),
     };
 

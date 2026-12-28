@@ -11,8 +11,17 @@ let limit = null;
 for (let i = 0; i < rawArgs.length; i++) {
   const a = rawArgs[i];
   if (a === "--summary") summaryOnly = true;
-  else if (a === "--limit" && i + 1 < rawArgs.length) limit = Math.max(0, Number.parseInt(rawArgs[++i], 10) || 0);
-  else if (!a.startsWith("-")) vaultArg = a;
+  else if (a === "--limit") {
+    if (i + 1 >= rawArgs.length || !/^\d+$/.test(rawArgs[i + 1])) {
+      console.error("Invalid or missing integer value for --limit.");
+      process.exit(1);
+    }
+    limit = Number.parseInt(rawArgs[++i], 10);
+  } else if (!a.startsWith("-")) vaultArg = a;
+  else {
+    console.error(`Unknown argument: ${a}`);
+    process.exit(1);
+  }
 }
 const vaultRoot = path.resolve(vaultArg);
 if (!fs.existsSync(vaultRoot) || !fs.statSync(vaultRoot).isDirectory()) {
@@ -21,10 +30,10 @@ if (!fs.existsSync(vaultRoot) || !fs.statSync(vaultRoot).isDirectory()) {
 }
 const isInsideVault = (candidate) => {
   const rel = path.relative(vaultRoot, path.resolve(candidate));
-  return rel === "" || (!rel.startsWith("..") && !path.isAbsolute(rel));
+  return rel === "" || (rel !== ".." && !rel.startsWith(`..${path.sep}`) && !path.isAbsolute(rel));
 };
 const SKIP_DIRS = new Set([".git", ".obsidian", "node_modules"]);
-const SECRET_RE = /(sk-[A-Za-z0-9]{20,}|ghp_[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}|-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----)/;
+const SECRET_RE = /(sk-(?:ant-|proj-|svcacct-)?[A-Za-z0-9_-]{20,}|sk_live_[A-Za-z0-9]{16,}|ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|xox[baprs]-[A-Za-z0-9-]{10,}|AKIA[0-9A-Z]{16}|-----BEGIN (?:RSA |EC |OPENSSH |ENCRYPTED )?PRIVATE KEY-----)/;
 
 function walk(dir, base = dir) {
   const files = [];
@@ -49,12 +58,14 @@ function walk(dir, base = dir) {
 }
 
 function stripCode(md) {
-  return md.replace(/```[\s\S]*?```/g, "").replace(/`[^`\r\n]*`/g, "");
+  return md
+    .replace(/(`{3,}|~{3,})[\s\S]*?\1/g, "")
+    .replace(/`[^`\r\n]*`/g, "");
 }
 
 function checkFrontmatter(text) {
-  if (!text.startsWith("---\n") && !text.startsWith("---\r\n")) return null;
-  const end = text.match(/^---\r?\n(?:([\s\S]*?)\r?\n)?---(?:\r?\n|$)/);
+  if (!/^---[ \t]*\r?\n/.test(text)) return null;
+  const end = text.match(/^---[ \t]*\r?\n(?:([\s\S]*?)\r?\n)?---[ \t]*(?:\r?\n|$)/);
   if (!end) return "Unclosed YAML frontmatter delimiter (---).";
   if (end[1] && /^\t/m.test(end[1])) return "Tab indentation inside YAML frontmatter.";
   return null;
@@ -66,7 +77,16 @@ const canvasFiles = files.filter((f) => f.endsWith(".canvas"));
 
 const byRel = new Map();
 const byBase = new Map();
+const allByRel = new Map();
+const allByBase = new Map();
 const inbound = new Map();
+for (const f of files) {
+  const lower = f.toLowerCase();
+  const base = path.posix.basename(lower);
+  allByRel.set(lower, f);
+  if (!allByBase.has(base)) allByBase.set(base, []);
+  allByBase.get(base).push(f);
+}
 for (const f of mdFiles) {
   const noExt = f.slice(0, -3).toLowerCase();
   const base = path.posix.basename(noExt);
@@ -74,6 +94,32 @@ for (const f of mdFiles) {
   if (!byBase.has(base)) byBase.set(base, []);
   byBase.get(base).push(f);
   inbound.set(f, 0);
+}
+
+function resolveWikilink(targetRaw) {
+  const norm = targetRaw.replace(/\\/g, "/").toLowerCase();
+  const normNoMd = norm.replace(/\.md$/i, "");
+  // 1. Exact path match (markdown without .md, or any vault file with extension)
+  if (byRel.has(normNoMd)) return [byRel.get(normNoMd)];
+  if (allByRel.has(norm)) return [allByRel.get(norm)];
+  // 2. Basename match when no slash
+  if (!norm.includes("/")) {
+    if (byBase.has(normNoMd)) return byBase.get(normNoMd);
+    if (allByBase.has(norm)) return allByBase.get(norm);
+    return [];
+  }
+  // 3. Obsidian shortest-subpath match (e.g. Subdir/Note matching Parent/Subdir/Note.md)
+  const suffixMd = `/${normNoMd}`;
+  const suffixAny = `/${norm}`;
+  const matches = [];
+  for (const [k, v] of byRel.entries()) {
+    if (k.endsWith(suffixMd)) matches.push(v);
+  }
+  if (matches.length > 0) return matches;
+  for (const [k, v] of allByRel.entries()) {
+    if (k.endsWith(suffixAny)) matches.push(v);
+  }
+  return matches;
 }
 
 const duplicateBasenames = [...byBase.entries()]
@@ -130,12 +176,15 @@ for (const rel of mdFiles) {
     linksChecked++;
     const targetRaw = m[1].split("|")[0].replace(/\\$/, "").split("#")[0].trim();
     if (!targetRaw) continue;
-    const norm = targetRaw.replace(/\\/g, "/").replace(/\.md$/i, "").toLowerCase();
-    const resolved = byRel.get(norm) || (!norm.includes("/") ? (byBase.get(norm) || [])[0] : null);
-    if (!resolved) {
+    const resolvedTargets = resolveWikilink(targetRaw);
+    if (resolvedTargets.length === 0) {
       brokenLinks.push({ file: rel, link: m[0] });
-    } else if (resolved !== rel) {
-      inbound.set(resolved, (inbound.get(resolved) || 0) + 1);
+    } else {
+      for (const resolved of resolvedTargets) {
+        if (resolved !== rel && inbound.has(resolved)) {
+          inbound.set(resolved, (inbound.get(resolved) || 0) + 1);
+        }
+      }
     }
   }
 }
@@ -154,19 +203,29 @@ for (const rel of canvasFiles) {
     const nodeIds = new Set();
     const issues = [];
     for (const n of nodes) {
-      if (!n.id || nodeIds.has(n.id)) issues.push(`Duplicate or missing node id: ${n.id}`);
-      nodeIds.add(n.id);
-      if (n.type === "file" && n.file) {
-        const nodeFile = path.resolve(vaultRoot, n.file);
-        if (!isInsideVault(nodeFile) || !fs.existsSync(nodeFile)) {
-          issues.push(`Missing or out-of-vault file referenced by node ${n.id}: ${n.file}`);
+      if (typeof n.id !== "string" || n.id.trim() === "" || nodeIds.has(n.id)) {
+        issues.push(`Duplicate or missing node id: ${n.id}`);
+      } else {
+        nodeIds.add(n.id);
+      }
+      if (n.type === "file") {
+        if (typeof n.file !== "string" || n.file.trim() === "") {
+          issues.push(`File node ${n.id} is missing a 'file' path.`);
+        } else {
+          const nodeFile = path.resolve(vaultRoot, n.file);
+          if (!isInsideVault(nodeFile) || !fs.existsSync(nodeFile)) {
+            issues.push(`Missing or out-of-vault file referenced by node ${n.id}: ${n.file}`);
+          }
         }
       }
     }
     const edgeIds = new Set();
     for (const e of edges) {
-      if (!e.id || edgeIds.has(e.id)) issues.push(`Duplicate or missing edge id: ${e.id}`);
-      edgeIds.add(e.id);
+      if (typeof e.id !== "string" || e.id.trim() === "" || edgeIds.has(e.id)) {
+        issues.push(`Duplicate or missing edge id: ${e.id}`);
+      } else {
+        edgeIds.add(e.id);
+      }
       if (!nodeIds.has(e.fromNode)) issues.push(`Dangling fromNode on edge ${e.id}: ${e.fromNode}`);
       if (!nodeIds.has(e.toNode)) issues.push(`Dangling toNode on edge ${e.id}: ${e.toNode}`);
     }
@@ -213,5 +272,10 @@ const report = summaryOnly
     };
 
 console.log(JSON.stringify(report, null, 2));
-const hasCritical = secretHits.length > 0 || brokenLinks.length > 0 || invalidCanvases.length > 0 || malformedFrontmatter.length > 0;
+const hasCritical =
+  secretHits.length > 0 ||
+  brokenLinks.length > 0 ||
+  missingNavPaths.length > 0 ||
+  invalidCanvases.length > 0 ||
+  malformedFrontmatter.length > 0;
 process.exit(hasCritical ? 1 : 0);

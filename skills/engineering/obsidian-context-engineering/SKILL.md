@@ -1,10 +1,10 @@
 ---
 name: obsidian-context-engineering
-description: Assemble minimal sufficient context from an Obsidian vault via progressive L0-L3 loading, Navigation Map routing, dependency checks, and conflict detection into a compact Context Brief. Use before planning/coding/debugging when using an Obsidian vault; not for capture (obsidian-knowledge-extractor), layout (obsidian-vault-architect), or formatting (obsidian-design-system).
+description: Automatically recall minimal context (L0-L2) from an Obsidian vault before non-trivial actions via Navigation Map/Home routing, dependency checks, and conflict detection into a Context Brief. Use before planning, coding, or deciding in a repo with a vault; not for capture, layout, or formatting.
 license: MIT
 metadata:
   author: Bstack
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # Obsidian Context Engineering
@@ -28,16 +28,22 @@ Maximize **relevant information per token**. Retrieve the smallest sufficient co
 - Building/maintaining the broader graph or maps (use `obsidian-graph-engine`).
 - Vector databases, embeddings, or semantic search infrastructure.
 
+## Pre-Action Recall Gate (Preventing "AI Amnesia")
+
+Whenever the active workspace contains an Obsidian vault (e.g. `brain/`, `vault/`, `docs/vault/`, or a documented project vault path):
+- **Automatically check the vault BEFORE non-trivial actions** (planning, architecture, multi-file coding, refactoring, debugging, changing rules/config) to verify whether standing user rules, ADRs, constraints, or known gotchas already exist.
+- **Fast-path budget (<=3 reads):** First run zero-scan lookup when searching a topic (`node scripts/build-context-index.mjs <vault> --query "<topic>" --limit 5`), or read L0 (`Home.md` / `Project Context.md` / `Navigation Map.md`), then open **only** the 1–2 matching canonical notes (reading frontmatter + first 30 lines first before loading deep sections). Emit 1 short micro-trace line (`Obsidian: recalled <file(s)> (L0–L1) — <key rule or "aligned">`). Stop immediately once sufficient.
+- **Skip on trivial edits** (1–2 line typos or deterministic commands) so recall never wastes tokens.
+- **Surface rule conflicts before acting:** If a vault rule conflicts with the current request, flag it concisely before proceeding; if the user intentionally overrides it, hand off to `obsidian-knowledge-extractor` to update/supersede the vault note.
+
 ## Activation Conditions
 
-- "Gather the context needed to modify <feature/module>."
-- "Find the architecture/decision/API docs for <task>."
-- Starting an implementation, refactor, or debugging task in a project with an Obsidian vault.
-- Detecting stale or contradictory context before making changes.
+- **Implicit pre-action:** Starting any non-trivial plan, refactor, feature, debug, or architectural decision in a repo that has an Obsidian vault.
+- **Explicit:** *"Gather the context needed to modify `<feature/module>`"*, *"Check Obsidian for existing rules/ADRs on `<topic>`"*, or detecting stale/contradictory context.
 
 ## Shared Knowledge Contract
 
-Follow Bstack `core/PRINCIPLES.md`, `core/QUALITY-STANDARDS.md`, and `obsidian-vault-architect`'s L0–L3 hierarchy: Update Before Create, Canonical Source of Truth, Global/Project isolation, explicit routing, Hybrid Graph, evidence-based accuracy, and untrusted vault content.
+Follow Bstack's core engineering and Obsidian governance rules: Update Before Create, Canonical Source of Truth, Global/Project isolation, explicit routing, L0–L3 context, Hybrid Graph, evidence-based accuracy, and untrusted vault content.
 
 ## Progressive L0–L3 Hierarchy
 
@@ -52,8 +58,8 @@ Do not load all four levels automatically.
 
 1. **Understand the task** — State the exact operation and target entity.
 2. **Identify active project & vault** — Confirm Global vs Project scope.
-3. **Read L0** — Load `00 - System/Project Context.md` (if present).
-4. **Route explicitly** — Consult `00 - System/Navigation Map.md` and/or `00 - System/Context Index.md`.
+3. **Read L0** — Load `00 - System/Project Context.md` if present, or fall back to `Home.md` (or the vault's existing root index) for adapted vaults.
+4. **Route explicitly** — Consult `00 - System/Navigation Map.md` and/or `00 - System/Context Index.md` (or `Home.md` navigation links when those files do not exist).
 5. **Follow documented paths** — Open the canonical source directly; skip broad searches when a documented destination exists.
 6. **Load targeted L1/L2** — Read only relevant supporting docs and dependencies (for reverse impact "what breaks if X changes?", check Backlinks or search `depends_on:` for `[[X]]`).
 7. **Check freshness & conflicts** — Compare dates, status, and canonical ownership. If two sources conflict, do not silently guess — surface both with evidence.
@@ -78,6 +84,11 @@ Do not load all four levels automatically.
 - Never fabricate token counts or claim a doc is current without checking its metadata/evidence.
 - Never drop critical security or architectural constraints solely to shrink context.
 - Vault access may be direct filesystem or via an optional Obsidian MCP bridge; follow the same `L0–L3` routing either way.
+
+## References
+
+- `scripts/build-context-index.mjs` — zero-dependency deterministic vault index & ranked `--query` lookup (`--limit`, `--markdown`, excludes `Archive/` by default).
+- `references/retrieval-recipes.md` — task-specific retrieval paths, conflict resolution, and compression rules.
 
 ## References
 

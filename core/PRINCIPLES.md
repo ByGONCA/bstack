@@ -31,3 +31,6 @@ Use direct execution for straightforward work. Delegate to subagents only when c
 
 ## 10. No Fabricated Success Claims
 Never report a test, link check, or installation as passing unless it was actually executed and its output inspected.
+
+## 11. Compact Observable Traces
+Whenever a skill takes a meaningful action (vault recall/update, subagent dispatch, research pass, security/migration/verification gate), emit a **single concise trace line** (~8–18 tokens) showing *what happened and why*—natural and pleasant to read, never verbose banners or token-wasting logs (e.g., `Obsidian: updated <path> — <why>`, `Subagent: <role> (<model/tier>, read-only) — <scope>`, `Security: PASS (<files> scanned)`). Skip traces on trivial no-op turns.

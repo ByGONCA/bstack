@@ -26,9 +26,8 @@ UI/UX, visual consistency, design systems, accessibility, and interface evaluati
 - Application security hardening (→ [[Security]]).
 
 ## Examples of Future Capabilities *(planned, not implemented)*
-- Accessibility review workflow.
-- Design token consistency audit.
-- UI polish checklist.
+- Dedicated WCAG / keyboard / screen-reader accessibility audit skill.
+- Responsive typography and print/email layout specialist.
 
 ## Related Categories
 [[Product]] · [[Engineering]] · [[Categories Index]]

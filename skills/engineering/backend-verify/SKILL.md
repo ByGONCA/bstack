@@ -1,6 +1,6 @@
 ---
 name: backend-verify
-description: Verify backend APIs, workers, queries, and persistence against real behavior (happy path, boundaries, errors, auth/RLS, idempotency, logs) and emit a PROVEN/MOCKED/UNVERIFIED matrix. Use on /backend-verify or after backend/API/DB changes.
+description: Verify backend APIs, workers, queries, and persistence against real behavior (happy path, boundaries, errors, auth/RLS, idempotency, logs) and emit a PROVEN/MOCKED/UNVERIFIED matrix. Use on /backend-verify or after backend/API/DB changes; not for static diff review (cold-review) or UI polish.
 license: MIT
 metadata:
   author: Bstack

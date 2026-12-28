@@ -93,15 +93,51 @@ function loadManifest(manifestPath, platformId, mode) {
   return parsed;
 }
 
-const MODEL_INVOCABLE_ALLOWLIST = new Set(["bstack-mode", "dictation-intent"]);
+const DEFAULT_MODEL_INVOCABLE_ALLOWLIST = ["bstack-mode", "dictation-intent"];
 
 function injectDisableModelInvocation(content) {
-  const match = content.match(/^(\uFEFF?---\r?\n)([\s\S]*?)(\r?\n---\r?\n)/);
+  const match = content.match(/^(\uFEFF?---\r?\n)([\s\S]*?)(\r?\n---(?:\r?\n|$))/);
   if (!match) return content;
   const [, open, body, close] = match;
   if (/^disable-model-invocation:/m.test(body)) return content;
   const eol = open.includes("\r\n") ? "\r\n" : "\n";
   return `${open}${body}${eol}disable-model-invocation: true${close}${content.slice(match[0].length)}`;
+}
+
+function pruneEmptyDirs(dirPath, stopAtDir) {
+  let current = path.resolve(dirPath);
+  const boundary = path.resolve(stopAtDir);
+  while (isPathInside(current, boundary)) {
+    if (!exists(current) || isSymlink(current)) break;
+    let entries;
+    try {
+      entries = fs.readdirSync(current);
+    } catch {
+      break;
+    }
+    if (entries.length > 0) break;
+    try {
+      fs.rmdirSync(current);
+    } catch {
+      break;
+    }
+    if (current === boundary) break;
+    current = path.dirname(current);
+  }
+}
+
+function removeEmptySubdirs(rootDir) {
+  if (!exists(rootDir) || isSymlink(rootDir)) return;
+  for (const entry of fs.readdirSync(rootDir, { withFileTypes: true })) {
+    if (!entry.isDirectory() || entry.isSymbolicLink()) continue;
+    const sub = path.join(rootDir, entry.name);
+    removeEmptySubdirs(sub);
+    try {
+      if (fs.readdirSync(sub).length === 0) fs.rmdirSync(sub);
+    } catch {
+      // Ignore if non-empty or inaccessible
+    }
+  }
 }
 
 function sha256Buffer(buf) {
@@ -147,6 +183,11 @@ export function runInstall(rawOpts = {}) {
   const config = loadConfig(opts.repoRoot);
   const manifestName = config.bstack.state_file_name || ".bstack-manifest.json";
   const legacyManifestName = ".bapstack-manifest.json";
+  const modelInvocableAllowlist = new Set(
+    Array.isArray(config.bstack.explicit_only_allowlist)
+      ? config.bstack.explicit_only_allowlist
+      : DEFAULT_MODEL_INVOCABLE_ALLOWLIST
+  );
 
   const targetPlatforms =
     opts.platform === "all"
@@ -162,7 +203,8 @@ export function runInstall(rawOpts = {}) {
     throw new Error("Cannot combine --dest with --platform all.");
   }
 
-  let skills = discoverSkills(config.repoRoot, config.categories);
+  const allSkills = discoverSkills(config.repoRoot, config.categories);
+  let skills = allSkills;
   if (opts.category) {
     const validCat = config.categories.some((c) => c.id === opts.category);
     if (!validCat) {
@@ -227,6 +269,16 @@ export function runInstall(rawOpts = {}) {
       pReport.notes.push("No previously installed Bstack skills recorded in manifest to sync.");
       report.platforms.push(pReport);
       continue;
+    }
+
+    if (opts.mode === "copy" && isSymlink(destRoot)) {
+      pReport.errors.push(`Destination root is a symlink; refusing to write through it in copy mode: ${destRoot}`);
+      report.platforms.push(pReport);
+      continue;
+    }
+
+    if (opts.mode === "symlink" && opts.explicitOnly) {
+      pReport.notes.push("Option --explicit-only is ignored in symlink mode (canonical SKILL.md files are never modified).");
     }
 
     const seenSkillNames = new Set();
@@ -318,10 +370,6 @@ export function runInstall(rawOpts = {}) {
       }
 
       // Copy mode with SHA-256 baseline conflict detection & symlink safety
-      if (isSymlink(destRoot)) {
-        pReport.errors.push(`Destination root is a symlink; refusing to write through it in copy mode: ${destRoot}`);
-        continue;
-      }
       if (isSymlink(targetSkillDir)) {
         pReport.skippedConflict.push({
           skill: skill.name,
@@ -340,7 +388,7 @@ export function runInstall(rawOpts = {}) {
       const shouldInjectExplicitOnly =
         effectiveExplicitOnly &&
         supportsDisableModelInv &&
-        !MODEL_INVOCABLE_ALLOWLIST.has(skill.name);
+        !modelInvocableAllowlist.has(skill.name);
       if (opts.explicitOnly && !supportsDisableModelInv && !pReport.notes.some((n) => n.includes("disable-model-invocation"))) {
         pReport.notes.push(`Platform ${platform.id} does not declare disable-model-invocation support; leaving SKILL.md unmodified.`);
       }
@@ -374,6 +422,7 @@ export function runInstall(rawOpts = {}) {
         if (oldDestHash === oldHash) {
           if (!opts.dryRun) {
             fs.unlinkSync(oldDestFile);
+            pruneEmptyDirs(path.dirname(oldDestFile), targetSkillDir);
             delete nextFiles[oldRel];
             manifestDirty = true;
             skillFilesDirty = true;
@@ -497,7 +546,7 @@ export function runInstall(rawOpts = {}) {
 
     // In syncOnly mode, safely prune tracked skills that were removed from canonical source
     if (opts.syncOnly) {
-      const currentSkillNames = new Set(skills.map((s) => s.name));
+      const currentSkillNames = new Set(allSkills.map((s) => s.name));
       for (const [oldSkillName, entry] of Object.entries(manifest.skills)) {
         if (currentSkillNames.has(oldSkillName)) continue;
         if (opts.category && entry.category !== opts.category) continue;
@@ -543,8 +592,9 @@ export function runInstall(rawOpts = {}) {
         if (!orphanConflict) {
           if (!opts.dryRun) {
             try {
+              removeEmptySubdirs(oldSkillDir);
               if (exists(oldSkillDir) && fs.readdirSync(oldSkillDir).length === 0) {
-                fs.rmSync(oldSkillDir, { recursive: true, force: true });
+                fs.rmdirSync(oldSkillDir);
               }
             } catch {
               // Keep report clean if non-empty dir remains
@@ -595,7 +645,7 @@ Options:
   --category <id>          Install only skills in the specified category
   --skill <name>           Install only the named skill
   --mode <copy|symlink>    Install mode (default: copy)
-  --explicit-only          Inject disable-model-invocation: true in installed copies (where supported), keeping bstack-mode and dictation-intent active
+  --explicit-only          Inject disable-model-invocation: true in installed copies (where supported), keeping config/bstack.yml explicit_only_allowlist active
   --dry-run                Preview actions without writing any files
   --json                   Output machine-readable JSON report
   --help, -h               Show this help message`);

@@ -1,6 +1,6 @@
 ---
 name: obsidian-vault-architect
-description: Design, initialize, or restructure Obsidian vault architectures with explicit routing, L0-L3 context tiers, hybrid graph rules, and Global/Project isolation. Use when planning or evolving vault layout; not for routine capture (obsidian-knowledge-extractor), retrieval (obsidian-context-engineering), formatting (obsidian-design-system), or audits (obsidian-vault-auditor).
+description: Design, initialize, or restructure Obsidian vault architectures with explicit routing, L0-L3 tiers, hybrid graph rules, and Global/Project isolation. Use when planning vault layout; not for capture, retrieval, formatting, or audits.
 license: MIT
 metadata:
   author: Bstack
@@ -24,7 +24,7 @@ Follow `core/PRINCIPLES.md` and `core/QUALITY-STANDARDS.md`, plus:
 1. **Explicit Routing.** Name exact destinations and next hops (never "see architecture docs").
 2. **Information Density.** Concise prose; no title-echoing intros, filler, or duplicated rules.
 3. **Update Before Create.** Find canonical note → update → link → update indexes → create only if needed. File policy: **0** valid, **1–3** normal, **4+** requires justification.
-4. **Human & AI First.** Readable without an AI; structured for cheap agent retrieval.
+4. **Human & AI First (L0 <=200 Lines).** Keep L0 entry points (`Home.md` / `Project Context.md`) strictly under ~200 lines so agents never suffer rules bloat; place domain rules and gotchas into focused canonical **Context Capsules** linked from L0.
 5. **Native-First.** Prefer Properties, Bases, Templates, Graph View, Canvas, Backlinks, Bookmarks, Search, Daily Notes, Mermaid.
 6. **Strict Scope Isolation.** Never promote Project/confidential knowledge to a Global Vault without explicit authorization.
 7. **Minimal Folders.** Create folders only for actual content; adapt to existing coherent conventions.

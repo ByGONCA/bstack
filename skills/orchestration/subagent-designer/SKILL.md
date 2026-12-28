@@ -1,94 +1,93 @@
 ---
 name: subagent-designer
-description: Design reusable subagent blueprints (role, minimal tools, I/O contract), write standalone delegation briefs with isolated write scopes and checks, and audit agent specs/briefs. Not for code diffs (use cold-review). Trigger when creating, improving, or reviewing a subagent or worker brief.
+description: Design reusable subagent blueprints, write standalone delegation briefs (Researcher, Implementer, Reviewer) with scope fences, read budgets, and verification gates, and audit briefs with lint-brief.mjs. Use when creating, improving, or auditing subagents/briefs; not for code diffs (cold-review).
 license: MIT
 metadata:
   author: Bstack
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # Subagent Designer
 
 ## Mission
 
-Produce crisp, minimal, provider-agnostic **subagent blueprints** and **delegation briefs** that succeed on the first run without leaking context, colliding on files, or granting unnecessary permissions.
+Make subagents succeed **on the first run** without hallucinating, bloating context, colliding on files, or burning tokens—by giving every worker a tight goal, explicit read/write fences, the right archetype template, and a deterministic brief lint check (`scripts/lint-brief.mjs`).
 
 ## Scope & Boundaries
 
 - **In scope (`orchestration`)**:
-  - **Generate** reusable subagent definitions (role, scope, tools, permissions, prompt, output contract, anti-patterns).
-  - **Brief** standalone one-off task delegation briefs for a worker/subagent.
-  - **Audit** existing subagent specs or briefs for risk, ambiguity, overlap, or bloat.
+  - **Generate** reusable provider-agnostic subagent blueprints.
+  - **Brief** standalone task briefs using the 3 proven worker archetypes (Researcher, Implementer, Blind Reviewer).
+  - **Audit** existing subagent specs or briefs deterministically (`scripts/lint-brief.mjs`) + targeted manual review.
 - **Out of scope**:
-  - Executing parallel fan-out races or aggregating multi-worker reports (use `swarm` when installed, or host-native parallel tools).
-  - Reviewing or bug-hunting source code/diffs cold (use `cold-review` — Mode 3 here audits **subagent specs and briefs**, not application code).
-  - Designing full multi-stage pipelines or deciding DAG ordering (use `workflow-architect`).
-  - Choosing model tiers (`light`/`standard`/`heavy`/`diverse-panel`) for cost/quality tradeoffs (use `model-routing`).
-  - Writing vendor-specific frontmatter into canonical Bstack specs. Keep specs neutral first; adapt to a host format only when the user asks.
+  - Executing parallel fan-out races (use host-native parallel tools).
+  - Auditing application code/diffs (use `cold-review`).
+  - Designing full multi-stage DAGs (`workflow-architect`) or choosing model tiers (`model-routing`).
 
 ## Mode Selection
 
-Pick **one** mode based on the user's artifact:
-
-| Mode | Trigger | Output | Reference to load |
+| Mode | Trigger | Output | Reference / Tool |
 |---|---|---|---|
-| **Generate** | Reusable agent/role/persona used across tasks | Provider-agnostic Subagent Blueprint | `references/subagent-blueprint-template.md` |
-| **Brief** | One-off task handed to a worker/subagent | Self-contained Delegation Brief | `references/delegation-brief-template.md` |
-| **Audit** | Existing agent prompt, config, or brief needs review | Severity-ranked findings + minimal diff | `references/audit-checklist.md` |
+| **Generate** | Reusable role/persona across tasks | Provider-agnostic Blueprint | `references/subagent-blueprint-template.md` |
+| **Brief** | One-off task handed to a worker | Archetype Delegation Brief | `references/delegation-brief-template.md` |
+| **Audit** | Existing agent prompt/brief underperforming | Lint report + severity-ranked patch | `scripts/lint-brief.mjs` + `references/audit-checklist.md` |
 
-Read only the reference file for the active mode.
+## The 3 Proven Worker Archetypes (Pick One in Brief Mode)
+
+1. **Read-Only Researcher / Auditor** (`light` or `standard`, `workspace: inherit`):
+   - Inspects targeted paths/docs, runs read-only checks, returns `<=25` lines of `file:line` pointers (never edits files, never dumps raw logs).
+2. **Bounded Implementer / Test Writer** (`standard`, isolated `workspace: share`/`branch` if parallel):
+   - Implements an already-decided interface/spec inside **disjoint** allowed paths, runs the exact test/build command, and returns changed files + real exit status.
+3. **Zero-Context Blind Reviewer** (`standard` or `heavy`/`diverse-panel`, read-only):
+   - Sees only the target diff/paths + neutral contract (zero parent chat history) and reports only proven `P0/P1/P2` defects (routes to `cold-review`).
 
 ## Core Design Procedure
 
-### Mode 1: Generate (Reusable Subagent Blueprint)
-1. **Confirm single responsibility**: Name one clear outcome the subagent owns. If it needs two unrelated toolsets or goals, split it into two roles—focused agents hallucinate less and stay cheaper to invoke.
-2. **Default to least privilege**: Start read-only. Grant write, shell, network, or external mutation permissions only when the role cannot accomplish its outcome without them.
-3. **Define explicit boundaries**: List both **In scope** and **Out of scope**, plus **Escalation triggers** (conditions where the agent must stop and return `BLOCKED` instead of guessing).
-4. **Keep context small**: Specify inputs as file paths, line ranges, or compact packets rather than pasting entire files or full chat history.
-5. **Lock the output contract**: Require a structured return (`PASS` | `ISSUES` | `BLOCKED`, evidence, changed files or findings, open gaps). This keeps the parent context clean.
-6. **Add concrete anti-patterns**: Include 2–4 role-specific failure modes (e.g., "do not refactor outside the requested module", "do not claim tests passed without running them").
-7. **Apply the `poteto-mode` compatibility hook** only if relevant (see section below).
+### Mode 1: Generate (Reusable Blueprint)
+1. **Single responsibility**: One clear outcome per role. Split roles that mix research, writing, and review.
+2. **Least privilege**: Start read-only; grant write/shell/network only when required.
+3. **Explicit fences**: Define `In scope`, `Out of scope`, **Read budget** (what NOT to scan), and **Escalation triggers** (when to stop and return `BLOCKED` instead of guessing).
+4. **Structured return**: Require `PASS` | `ISSUES` | `BLOCKED`, `file:line` evidence, changed files, and `Unverified / Gaps`.
 
 ### Mode 2: Brief (Standalone Delegation Brief)
-1. **Lead with the goal and done predicate**: Write the observable end state in 1–2 sentences so the worker knows when to stop.
-2. **Point, don't paste**: Give exact file paths, symbols, commands, or commit SHAs instead of dumping long source code into the brief.
-3. **Isolate shared state**: When multiple workers may run concurrently, assign each a non-overlapping write scope (separate files, output directory, or worktree/branch). Never let two workers write the same file blindly.
-4. **Specify verification**: Name the exact check the worker must execute (test command, lint, build, or proof artifact) and require its real output summary.
-5. **Keep the brief self-contained**: Assume a fresh worker with zero access to the parent conversation. Include any prior constraint or correction directly.
-6. **Require honest status reporting**: `PASS` (verified), `ISSUES` (every proven defect listed, not only the first), or `BLOCKED` (exact blocker and what is needed).
+1. **Pass the ROI check first**: If `<=3` files / trivial edit, keep it in the parent thread (no spawn).
+2. **Lead with Goal + Done Predicate**: 1–2 sentences stating the exact observable end state.
+3. **Point, don't paste**: Give file paths, line ranges, symbols, or commit SHAs (never paste `>40` lines of source code).
+4. **Lock Write Scope & Workspace Mode**: Name exact writable paths (or `none (read-only)`), forbidden paths, and use isolated workspaces (`share`/`branch`) whenever 2+ writers run concurrently.
+5. **Set a Read Budget & Stop Rule**: Tell the worker what directories to stay inside and to stop and return `BLOCKED` if an unexpected prerequisite or shared-file conflict appears.
+6. **Require Real Verification & 1-Line Dispatch Trace**: Name the exact command(s) to run, forbid claiming `PASS` without executing them, and when dispatching a worker, surface 1 compact trace line (`Subagent: <role> (<model/tier>, <read-only|isolated>) — <scope>`).
 
-### Mode 3: Audit (Review Existing Subagent or Brief)
-1. Load `references/audit-checklist.md`.
-2. Evaluate against: single responsibility, least-privilege tools, isolation, verification gate, context discipline, escalation rules, and portability.
-3. Rank findings by severity (`P0` unsafe/destructive or guaranteed collision → `P1` missing done predicate/verification or broad scope → `P2` context bloat or style friction).
-4. Propose the smallest edit that fixes each finding—do not rewrite working sections unnecessarily.
+### Mode 3: Audit (Diagnose Why a Subagent/Brief Underperforms)
+1. Run the deterministic brief linter first:
+   ```powershell
+   node scripts/lint-brief.mjs <path-to-brief-or-spec.md>
+   ```
+2. Load `references/audit-checklist.md` to inspect semantic issues (vague goal, wrong tier, missing isolation, leaky chat context).
+3. Return `READY` | `NEEDS FIXES` | `UNSAFE` with `P0 → P1 → P2` findings and the minimal patched diff.
 
 ## Optional `poteto-mode` Compatibility Hook
 
-`subagent-designer` works standalone with **zero** dependency on `poteto-mode`. When `poteto-mode` (from `pstack`) is installed and active in the session:
-- **Kickoff line**: Put `Read <absolute-path-to-poteto-mode>/worker.md before anything else.` as line 1 of every task brief so operator rules actually reach the spawned worker.
-- **Fresh by default**: Treat retries, fix rounds, and follow-ups as briefs for a **fresh** subagent carrying the original goal, later directives, and prior report—only resume an existing worker if costly state (uncommitted checkout, live process) lives inside it.
-- **Role-matched model tier**: Record a neutral **model capability hint** (`light` / `standard` / `heavy` / `diverse-panel`) so the host can map it to `pstack-models.mdc` or its native model selector without hardcoding vendor slugs inside the blueprint.
-
-If `poteto-mode` is **not** installed, omit the `worker.md` line and keep the rest of the brief intact.
+Works standalone on any provider. When `poteto-mode` is installed and active:
+- Prepend `Read <absolute-path-to-poteto-mode>/worker.md before anything else.` as line 1 of task briefs.
+- Default to **fresh** subagents for retries/fix rounds (carrying the original brief + prior report).
+- Use neutral capability hints (`light` | `standard` | `heavy` | `diverse-panel`) rather than hardcoded vendor slugs.
 
 ## Constraints
 
-- Never hardcode vendor-specific agent frontmatter in canonical Bstack blueprints; present platform adapters (Antigravity, Claude Code, Cursor, Codex) only as optional translation notes when requested.
-- Never grant destructive permissions (delete, force-push, deploy, external send) by default without explicit user approval gates.
-- Never claim a subagent or brief is "production-ready" without stating whether it was tested on a real task or remains unverified.
-- Never duplicate full `core/PRINCIPLES.md` rules or copy `poteto-mode` instructions verbatim into generated agents—reference them concisely.
+- Never grant destructive permissions (delete, force-push, deploy, external sends) without explicit human approval gates.
+- Never allow two concurrent workers to write the same file without workspace isolation.
+- Never paste secrets or raw multi-page logs into briefs.
+- Never hardcode vendor-specific agent frontmatter in canonical Bstack blueprints.
 
 ## Completion Criteria
 
-- **Generate**: One provider-agnostic blueprint containing role, scope (`in`/`out`), least-privilege tools, inputs, output contract, escalation triggers, anti-patterns, and verification rule.
-- **Brief**: One standalone brief a fresh worker can execute without reading parent history, with isolated write scope, explicit verification command, and `PASS`/`ISSUES`/`BLOCKED` return format.
-- **Audit**: Severity-ranked findings grounded in specific lines of the audited spec/brief, plus minimal targeted fixes.
+- Blueprint/brief includes single goal, explicit write/read fences, workspace isolation rule, verification command, and `PASS`/`ISSUES`/`BLOCKED` return contract.
+- In Audit mode, `scripts/lint-brief.mjs` ran (when file is on disk) and every finding has a minimal patch.
 
 ## References
 
-- `references/subagent-blueprint-template.md` — Canonical template for Mode 1 (Generate) and optional host-mapping notes.
-- `references/delegation-brief-template.md` — Canonical template for Mode 2 (Brief), including the optional `poteto-mode` kickoff block.
-- `references/audit-checklist.md` — Severity-ranked checklist for Mode 3 (Audit).
-- Shared standards: `core/PRINCIPLES.md`, `core/QUALITY-STANDARDS.md`.
-- Companion skills: `workflow-architect` (DAGs and script-vs-LLM ordering), `model-routing` (selecting `Model capability hint`), `context-handoff` (attaching prior state to fresh retry briefs), and `cold-review` (zero-context read-only code/diff audits).
+- `scripts/lint-brief.mjs` — zero-dependency deterministic linter for subagent briefs and blueprints.
+- `references/subagent-blueprint-template.md` — canonical Mode 1 blueprint template.
+- `references/delegation-brief-template.md` — Mode 2 templates for Researcher and Implementer briefs.
+- `references/audit-checklist.md` — Mode 3 severity rubric.
+- Companion skills: `model-routing`, `workflow-architect`, `context-handoff`, `cold-review`.

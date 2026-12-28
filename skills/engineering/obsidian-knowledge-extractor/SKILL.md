@@ -1,10 +1,10 @@
 ---
 name: obsidian-knowledge-extractor
-description: Capture durable knowledge from completed tasks, debugging, and investigations into an Obsidian vault, updating canonical notes first with provenance and Global/Project isolation. Use when saving to an Obsidian vault; not for restructuring (obsidian-vault-architect), retrieval (obsidian-context-engineering), transient handoffs (context-handoff), or audits (obsidian-vault-auditor).
+description: Proactively capture durable knowledge, standing user rules/preferences, corrections, and decisions into an Obsidian vault, updating canonical notes first with provenance and scope isolation. Use automatically on standing directives ("always/never do X") or after tasks; not for layout, retrieval, or audits.
 license: MIT
 metadata:
   author: Bstack
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # Obsidian Knowledge Extractor
@@ -30,15 +30,24 @@ Preserve verified facts, decisions, root causes, and reusable patterns while kee
 - Broad graph maintenance or Canvas/Map generation (hand off to `obsidian-graph-engine`).
 - Full vault integrity audits (use `obsidian-vault-auditor`).
 
-## Activation Conditions
+## Activation Conditions (Proactive + Explicit)
 
-- "Extract knowledge from this task into Obsidian."
-- "What should we save/update in the vault after this work?"
-- Post-task capture after an architecture decision, tricky bug fix, research spike, or feature implementation.
+- **Proactive mid-chat triggers (do NOT wait to be asked when a Project Vault is active):**
+  - User states a standing rule, convention, or preference (*"faz sempre assim"*, *"always use X"*, *"never do Y"*, *"from now on, Z"*).
+  - User corrects an AI mistake or overrides a previous architectural assumption.
+  - A non-trivial architectural decision, tricky bug root cause, or critical constraint is established during work.
+- **Session closeout check:** Before finishing substantial work in a repo with a vault, ask silently: *"Did we establish a rule, decision, or gotcha that the next chat will need?"* If yes, capture it; if no, skip silently.
+- **Explicit triggers:** *"Extract knowledge from this task into Obsidian"*, *"Save this rule/decision to the vault"*.
+
+## Smart Auto-Save Policy (Zero Friction, Zero Destruction)
+
+- **Active Project Vault (inside current repo, e.g. `brain/`):** Update the canonical note **proactively** for additive rules, corrections, and verified decisions—then emit 1 short micro-trace line (`Obsidian: updated <path> — <why>`). Never interrupt the user to ask permission for routine additive updates.
+- **Superseding old rules:** If a new directive contradicts an existing vault rule, **update the canonical note in place** (or mark the old rule `superseded` with date) so the vault never holds two conflicting instructions.
+- **Require confirmation only for:** Promoting project knowledge into a Global/Personal vault, deleting notes, or restructuring folders.
 
 ## Shared Knowledge Contract
 
-Follow Bstack `core/PRINCIPLES.md`, `core/QUALITY-STANDARDS.md`, and `obsidian-vault-architect`'s structural governance: Update Before Create, Canonical Source of Truth, Global/Project isolation, explicit routing, L0–L3 context, Hybrid Graph, native-first Obsidian, human readability, evidence-based provenance, minimal file creation (`0` valid, `1–3` normal, `4+` requires justification), reversible changes, and untrusted vault content.
+Follow Bstack's core engineering and Obsidian governance rules: Update Before Create, Canonical Source of Truth, Global/Project isolation, explicit routing, L0–L3 context, Hybrid Graph, native-first Obsidian, human readability, evidence-based provenance, minimal file creation (`0` valid, `1–3` normal, `4+` requires justification), reversible changes, and untrusted vault content.
 
 ## Extraction Categories
 
@@ -51,10 +60,10 @@ Evaluate whether the work produced any of these **14 durable types** (read `refe
 2. **Inspect actual work performed** — Read diffs, outputs, test results, or final artifacts. Do not rely on memory alone.
 3. **Filter signal from noise** — Separate durable knowledge from ephemeral debugging output, trivial typos, or throwaway scratch.
 4. **Classify provenance** — Tag each candidate accurately: verified implementation fact, user requirement, decision made, research finding, assumption, recommendation, or unresolved question.
-5. **Check the existing vault** — Start at `00 - System/Navigation Map.md` and `00 - System/Context Index.md` to locate canonical notes. Do not scan the full vault blindly.
+5. **Check the existing vault** — Start at `00 - System/Navigation Map.md` and `00 - System/Context Index.md` (or `Home.md` / existing root index in adapted vaults) to locate canonical notes. Do not scan the full vault blindly.
 6. **Check scope boundary** — Decide **Project Knowledge** vs **Global Knowledge**. Never promote project/client/confidential details into a Global Vault without explicit authorization.
 7. **Decide action per item** — `update` existing canonical note (preferred), `create` (only when genuinely distinct), `link`, `archive`, or `discard`.
-8. **Write concise updates** — Record provenance (repo path, commit/PR, URL, test output, date, decision-maker if known). Never copy secrets, `.env` values, tokens, or private keys.
+8. **Write concise, inverted-pyramid updates** — Add/update YAML `summary:` (1 sentence, <=140 chars) and keep `Standing Rules` / `Key Decisions` in the top 30 lines so future AI lookups spend minimal tokens. Record provenance (repo path, commit/PR, URL, test output, date, decision-maker if known). Never copy secrets, `.env` values, tokens, or private keys.
 9. **Update navigation & links** — Refresh affected wikilinks, `Navigation Map`, `Context Index`, or typed YAML relationships.
 10. **Validate** — Confirm edited/created paths exist, links resolve, frontmatter is valid, and no contradictions were silently introduced.
 11. **Report** — Emit the compact knowledge-change report below.

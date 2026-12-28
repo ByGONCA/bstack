@@ -7,4 +7,4 @@
 - **Out of scope**: General feature development (`engineering/`), UI aesthetics (`design/`), product positioning (`product/`).
 
 ## Current Status
-Empty (foundation only). No functional skills implemented yet.
+Active (**1 implemented skill**: `security-audit`).

@@ -137,11 +137,20 @@
     const drawLine = overlay ? createDrawer(overlay) : null;
     if (!showOverlay) clearOverlay();
 
+    const safeQueryAll = (selector) => {
+      try {
+        return Array.from(document.querySelectorAll(selector));
+      } catch (err) {
+        warnings.push(`Invalid CSS selector ignored (${selector}): ${err.message}`);
+        return [];
+      }
+    };
+
     // 1. Centering check (element vs measuring parent; both X and Y by default)
     // Use data-ruler-center="y" or "x" to restrict to a single axis.
     const seen = new Set();
     for (const selector of centerSelectors) {
-      document.querySelectorAll(selector).forEach((el) => {
+      safeQueryAll(selector).forEach((el) => {
         if (seen.has(el) || !isVisible(el)) return;
         const parent = measuringParent(el);
         if (!parent) return;
@@ -175,7 +184,7 @@
     // 2. Seam check (matching bottom edges across top-level shell bands)
     const seamNodes = [];
     for (const selector of seamSelectors) {
-      document.querySelectorAll(selector).forEach((el) => {
+      safeQueryAll(selector).forEach((el) => {
         if (isVisible(el) && !seamNodes.includes(el)) seamNodes.push(el);
       });
     }
@@ -195,7 +204,7 @@
 
     // 3. Shared top-edge alignment across sibling items in a row
     for (const selector of edgeGroupSelectors) {
-      document.querySelectorAll(selector).forEach((group) => {
+      safeQueryAll(selector).forEach((group) => {
         const kids = Array.from(group.children).filter(isVisible);
         if (kids.length < 2) return;
         const refTop = kids[0].getBoundingClientRect().top;
@@ -210,7 +219,7 @@
 
     // 4. Equal horizontal/vertical spacing rhythm between consecutive siblings
     for (const selector of gapGroupSelectors) {
-      document.querySelectorAll(selector).forEach((group) => {
+      safeQueryAll(selector).forEach((group) => {
         const kids = Array.from(group.children).filter(isVisible);
         if (kids.length < 3) return;
         const horizontal = kids[1].getBoundingClientRect().left >= kids[0].getBoundingClientRect().right - 1;
@@ -245,18 +254,37 @@
       });
     }
 
-    // 5. Icon + text vertical center alignment
+    // 5. Icon + text vertical center alignment (supports both wrapped labels and direct text nodes)
     for (const selector of iconTextSelectors) {
-      document.querySelectorAll(selector).forEach((el) => {
+      safeQueryAll(selector).forEach((el) => {
         if (!isVisible(el)) return;
         const icon = el.querySelector('svg, img');
+        if (!icon || !isVisible(icon)) return;
+        let labelRect = null;
+        let labelDesc = null;
         const label = el.querySelector('span, p, label');
-        if (!icon || !label || !isVisible(icon) || !isVisible(label)) return;
+        if (label && isVisible(label)) {
+          labelRect = label.getBoundingClientRect();
+          labelDesc = describe(label);
+        } else {
+          const textNode = Array.from(el.childNodes).find(
+            (n) => n.nodeType === Node.TEXT_NODE && n.textContent && n.textContent.trim().length > 0
+          );
+          if (textNode && typeof document.createRange === 'function') {
+            const range = document.createRange();
+            range.selectNodeContents(textNode);
+            const r = range.getBoundingClientRect();
+            if (r.width > 0 && r.height > 0) {
+              labelRect = r;
+              labelDesc = `#text("${textNode.textContent.trim().slice(0, 20)}")`;
+            }
+          }
+        }
+        if (!labelRect) return;
         const ir = icon.getBoundingClientRect();
-        const lr = label.getBoundingClientRect();
-        const delta = round((ir.top + ir.height / 2) - (lr.top + lr.height / 2));
+        const delta = round((ir.top + ir.height / 2) - (labelRect.top + labelRect.height / 2));
         if (Math.abs(delta) > tolerance) {
-          deviations.push({ element: `${describe(icon)} vs ${describe(label)}`, check: 'icon-text-center', axis: 'Y', deltaPx: delta, parent: describe(el) });
+          deviations.push({ element: `${describe(icon)} vs ${labelDesc}`, check: 'icon-text-center', axis: 'Y', deltaPx: delta, parent: describe(el) });
         }
       });
     }

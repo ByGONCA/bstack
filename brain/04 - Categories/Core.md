@@ -8,7 +8,7 @@ status: active
 # Core
 
 - **Directory**: `skills/core/`
-- **Status**: Active (**2 implemented skills**)
+- **Status**: Active (**3 implemented skills**)
 
 ## Purpose
 Shared capabilities and future system-level orchestration.
@@ -35,5 +35,6 @@ Shared capabilities and future system-level orchestration.
 ## Existing Skills
 - `dictation-intent` — Ultra-lightweight conditional skill resolving likely voice-dictation/Wispr Flow errors from context (activates only on probable transcription errors).
 - `bstack-mode` — Single lightweight lazy-loading hub (`/bstack-mode`) routing each task to 0, 1, or the minimal subset of Bstack skills to save tokens.
+- `deep-research` — High-signal web, docs, and ecosystem research prioritizing primary sources, version/date tracking, counter-evidence, and parallel option comparisons.
 
 Track future additions in [[Skill Registry]].

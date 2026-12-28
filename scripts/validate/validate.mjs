@@ -135,6 +135,15 @@ export function runValidation(repoRoot = DEFAULT_REPO_ROOT) {
             if (manifest.id !== plat.id) {
               errors.push(`Adapter manifest id "${manifest.id}" does not match platform id "${plat.id}" in ${plat.adapter_manifest}.`);
             }
+            if (manifest.userSkillsPath && manifest.userSkillsPath !== plat.user_skills_path) {
+              errors.push(`Adapter manifest userSkillsPath "${manifest.userSkillsPath}" disagrees with config/platforms.yml "${plat.user_skills_path}" for "${plat.id}".`);
+            }
+            if (manifest.projectSkillsPath && manifest.projectSkillsPath !== plat.project_skills_path) {
+              errors.push(`Adapter manifest projectSkillsPath "${manifest.projectSkillsPath}" disagrees with config/platforms.yml "${plat.project_skills_path}" for "${plat.id}".`);
+            }
+            if (typeof manifest.supportsSymlinks === "boolean" && typeof plat.supports_symlinks === "boolean" && manifest.supportsSymlinks !== plat.supports_symlinks) {
+              errors.push(`Adapter manifest supportsSymlinks (${manifest.supportsSymlinks}) disagrees with config/platforms.yml (${plat.supports_symlinks}) for "${plat.id}".`);
+            }
           } catch (err) {
             errors.push(`Invalid JSON in adapter manifest ${plat.adapter_manifest}: ${err.message}`);
           }
@@ -243,6 +252,24 @@ export function runValidation(repoRoot = DEFAULT_REPO_ROOT) {
     }
   }
   const alwaysLoadedEstTokens = Math.ceil(alwaysLoadedChars / 4);
+  const allowlist = Array.isArray(bstack?.explicit_only_allowlist)
+    ? bstack.explicit_only_allowlist
+    : ["bstack-mode", "dictation-intent"];
+  const allowlistSet = new Set(allowlist);
+  let explicitOnlyChars = 0;
+  for (const skill of skills) {
+    if (!skill.hasSkillMd || skill.frontmatter?.error) continue;
+    const name = skill.frontmatter.data?.name || "";
+    if (!allowlistSet.has(name)) continue;
+    const desc = skill.frontmatter.data?.description || "";
+    explicitOnlyChars += name.length + desc.length;
+  }
+  const explicitOnlyEstTokens = Math.ceil(explicitOnlyChars / 4);
+  for (const entry of allowlist) {
+    if (!seenSkillNames.has(entry)) {
+      errors.push(`config/bstack.yml explicit_only_allowlist references unknown skill "${entry}".`);
+    }
+  }
   if (alwaysLoadedEstTokens > ALWAYS_LOADED_MAX_TOKENS) {
     errors.push(`Total always-loaded skill metadata (~${alwaysLoadedEstTokens} tok, ${alwaysLoadedChars} chars) exceeds ${ALWAYS_LOADED_MAX_TOKENS}-token ceiling.`);
   } else if (alwaysLoadedEstTokens > ALWAYS_LOADED_WARN_TOKENS) {
@@ -271,6 +298,8 @@ export function runValidation(repoRoot = DEFAULT_REPO_ROOT) {
         if (!foundExact && !foundBase) {
           brokenLinks++;
           errors.push(`Broken Obsidian wikilink in brain/${rel}: [[${match[1]}]]`);
+        } else if (!foundExact && foundBase && notes.byBasename.get(normalized).length > 1) {
+          warnings.push(`Ambiguous Obsidian wikilink in brain/${rel}: [[${match[1]}]] matches multiple notes (${notes.byBasename.get(normalized).join(", ")}).`);
         }
       }
     }
@@ -287,6 +316,9 @@ export function runValidation(repoRoot = DEFAULT_REPO_ROOT) {
       nativeSkills: skills.length,
       alwaysLoadedChars,
       alwaysLoadedEstTokens,
+      explicitOnlyChars,
+      explicitOnlyEstTokens,
+      explicitOnlyAllowlistCount: allowlistSet.size,
       brokenSkillRefs,
       obsidianLinksChecked: totalLinks,
       brokenObsidianLinks: brokenLinks,
@@ -307,7 +339,15 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
         process.exit(1);
       }
       repoRoot = path.resolve(args[++i]);
-    } else if (args[i] === "--json") json = true;
+    } else if (args[i] === "--json") {
+      json = true;
+    } else if (args[i] === "--help" || args[i] === "-h") {
+      console.log("Usage: node scripts/validate/validate.mjs [--repo-root <path>] [--json]");
+      process.exit(0);
+    } else {
+      console.error(`Unknown argument: ${args[i]}`);
+      process.exit(1);
+    }
   }
 
   const result = runValidation(repoRoot);
@@ -317,7 +357,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     console.log(`Bstack validation: ${result.ok ? "PASS" : "FAIL"}`);
     console.log(`Checks: ${result.checks.join(", ")}`);
     console.log(
-      `Stats: categories=${result.stats.categories}, platforms=${result.stats.platforms}, nativeSkills=${result.stats.nativeSkills}, alwaysLoaded~=${result.stats.alwaysLoadedEstTokens}tok (${result.stats.alwaysLoadedChars}ch), brokenSkillRefs=${result.stats.brokenSkillRefs}, obsidianLinks=${result.stats.obsidianLinksChecked}, brokenLinks=${result.stats.brokenObsidianLinks}`
+      `Stats: categories=${result.stats.categories}, platforms=${result.stats.platforms}, nativeSkills=${result.stats.nativeSkills}, alwaysLoaded~=${result.stats.alwaysLoadedEstTokens}tok (${result.stats.alwaysLoadedChars}ch), explicitOnly~=${result.stats.explicitOnlyEstTokens}tok (${result.stats.explicitOnlyAllowlistCount} auto), brokenSkillRefs=${result.stats.brokenSkillRefs}, obsidianLinks=${result.stats.obsidianLinksChecked}, brokenLinks=${result.stats.brokenObsidianLinks}`
     );
     if (result.warnings.length > 0) {
       console.log(`\nWarnings (${result.warnings.length}):`);

@@ -1,6 +1,6 @@
 ---
 name: responsive-layout-architect
-description: Architect responsive app-shells (375px-1920px+), container-query sidebar sync, overflow/CLS fixes, and real app wiring (no fake stubs). Use for broken mobile/tablet layouts, squashed cards, or wiring real state/APIs; full builds use ui-design-orchestrator. Not for slop (ui-anti-slop), alignment (ui-alignment-ruler), or motion (ui-motion-craft).
+description: Architect responsive app-shells (375px-1920px+), container-query sidebars, overflow/CLS fixes, and real app wiring (no fake stubs). Use for broken mobile/tablet layouts or wiring real state/APIs; not for slop, alignment, or motion.
 license: MIT
 metadata:
   author: Bstack

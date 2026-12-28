@@ -1,10 +1,10 @@
 ---
 name: workflow-architect
-description: Design and optimize lean execution DAGs—choosing direct work, scripts, single subagents, parallel fan-out, or staged pipelines—with isolated state, binary gates, and minimal handoffs. Complements poteto-mode playbooks. Use when designing, simplifying, or speeding up a multi-step workflow.
+description: Design and optimize lean execution DAGs—choosing direct work, scripts, single subagents, parallel fan-out, or staged pipelines—with isolated state, binary gates, and minimal handoffs. Use when designing or simplifying a multi-step workflow; not for agent briefs (subagent-designer) or model tiers (model-routing).
 license: MIT
 metadata:
   author: Bstack
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # Workflow Architect
@@ -47,16 +47,16 @@ Use `references/execution-decision-matrix.md` to pick the **cheapest reliable me
 4. **Parallel fan-out** — independent slices with **disjoint** writable state (or read-only checks).
 5. **Staged pipeline / checkpointed loop** — dependent phases where each gate must pass before the next starts.
 
-### 3. Build the DAG & Separate Shared State
-- Group independent steps into parallel lanes **only** after verifying they do not write the same file, branch, config, or mutable database state.
-- When two steps touch the same artifact, either split ownership into separate files/outputs or serialize them explicitly.
-- Order phases so cheap, high-signal checks fail fast before expensive work runs.
+### 3. Build the DAG, Cap Fan-Out & Separate Shared State
+- **Time-to-first-signal**: Run fast deterministic checks (tests, validator, git status/diff) *before* spawning any subagents so broken baselines fail in seconds.
+- **Fan-out sweet spot (2–4 parallel workers)**: Group independent steps into **2–4** concurrent lanes only after verifying they have disjoint writable state (or are read-only). Above 4 concurrent writers, merge and synthesis overhead usually outweighs speed.
+- When two steps touch the same artifact, either split ownership into separate files/worktrees or serialize them explicitly.
 
-### 4. Attach Entry/Exit Gates & Compact Handoffs
+### 4. Attach Entry/Exit Gates, Partial-Failure Recovery & Compact Handoffs
 - Every stage gets:
   - **Entry**: smallest set of inputs/pointers (never "re-read the whole repo").
   - **Exit gate**: binary, checkable proof (test result, validator exit 0, diff summary, screenshot, or fresh review verdict).
-  - **On failure / retry**: what happens if the gate fails (fix in fresh worker with prior report, rollback, or escalate `BLOCKED`).
+  - **Partial-failure recovery**: if 1 of N parallel workers fails or returns `BLOCKED`, keep the N-1 passing artifacts and retry **only** the failed slice in a fresh worker (escalating 1 tier per `model-routing` if it was a reasoning error)—never re-run the entire fan-out.
 - Use the compact handoff packet in `references/handoff-packet-pattern.md` so downstream stages never rediscover already-inspected facts.
 
 ### 5. Optimize Existing Workflows (Optimize Mode Only)
@@ -79,7 +79,7 @@ Audit the current flow for the 5 highest-impact wastes:
 - Never invent multi-stage pipelines for trivial 1–2 step tasks.
 - Never parallelize steps that share mutable state without isolating ownership first.
 - Never omit verification gates on stages that mutate code, data, or configuration.
-- Never duplicate `subagent-designer` templates or full `core/PRINCIPLES.md` prose; reference them.
+- Never duplicate `subagent-designer` templates inline; reference them.
 
 ## Completion Criteria
 

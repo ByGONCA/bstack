@@ -12,7 +12,7 @@ test("real Bstack repository passes full validation with zero errors", () => {
   assert.equal(result.ok, true, `Expected pass, got errors: ${result.errors.join("; ")}`);
   assert.equal(result.stats.categories, 6);
   assert.equal(result.stats.platforms, 4);
-  assert.equal(result.stats.nativeSkills, 22);
+  assert.equal(result.stats.nativeSkills, 30);
   assert.equal(result.stats.brokenObsidianLinks, 0);
 });
 
@@ -70,7 +70,53 @@ test("validator catches broken local reference links and ignores code-block exam
 
 test("gen-registry renders all native skills instead of 0", () => {
   const md = renderRegistry(DEFAULT_REPO_ROOT);
-  assert.match(md, /## Native Skills \(22\)/);
+  assert.match(md, /## Native Skills \(30\)/);
   assert.match(md, /`bstack-mode`/);
-  assert.match(md, /`ship-guard`/);
+  assert.match(md, /`codebase-research`/);
+  assert.match(md, /`deep-research`/);
+  assert.match(md, /`idea-forge`/);
+  assert.match(md, /`obsidian-setup`/);
+  assert.match(md, /`security-audit`/);
+  assert.match(md, /`spec-architect`/);
+});
+
+test("validator catches platforms.yml vs adapter.json path mismatch", () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "bstack-plat-"));
+  try {
+    fs.cpSync(DEFAULT_REPO_ROOT, tmp, {
+      recursive: true,
+      filter: (src) => path.basename(src) !== ".git",
+    });
+    const adapterPath = path.join(tmp, "adapters", "cursor", "adapter.json");
+    const adapter = JSON.parse(fs.readFileSync(adapterPath, "utf8"));
+    adapter.userSkillsPath = "~/.cursor/wrong-path";
+    fs.writeFileSync(adapterPath, JSON.stringify(adapter, null, 2));
+
+    const result = runValidation(tmp);
+    assert.equal(result.ok, false);
+    assert.equal(result.errors.some((e) => e.includes("userSkillsPath") && e.includes("disagrees")), true);
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test("validator reports explicitOnly token estimate and rejects unknown explicit_only_allowlist entries", () => {
+  const real = runValidation(DEFAULT_REPO_ROOT);
+  assert.equal(real.ok, true);
+  assert.equal(real.stats.explicitOnlyAllowlistCount, 5);
+  assert.equal(real.stats.explicitOnlyEstTokens > 0 && real.stats.explicitOnlyEstTokens < real.stats.alwaysLoadedEstTokens, true);
+
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "bstack-allow-"));
+  try {
+    fs.cpSync(DEFAULT_REPO_ROOT, tmp, {
+      recursive: true,
+      filter: (src) => path.basename(src) !== ".git",
+    });
+    fs.appendFileSync(path.join(tmp, "config", "bstack.yml"), "  - nonexistent-skill\n");
+    const result = runValidation(tmp);
+    assert.equal(result.ok, false);
+    assert.equal(result.errors.some((e) => e.includes('explicit_only_allowlist references unknown skill "nonexistent-skill"')), true);
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
 });

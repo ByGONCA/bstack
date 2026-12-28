@@ -1,6 +1,6 @@
 ---
 name: ui-motion-craft
-description: Design and implement 60fps compositor-only animations (transform/opacity) in Product or Marketing mode with shared tokens, interruptibility, reduced-motion, Fluidity Score (0-10), and Motion Gate. Use for transitions, reveals, micro-interactions, or "make it feel alive"; not for alignment (ui-alignment-ruler) or static polish (ui-anti-slop).
+description: Design 60fps compositor-only animations (transform/opacity) with shared tokens, interruptibility, reduced-motion, and Fluidity Score (0-10). Use for transitions, reveals, or micro-interactions; not for alignment or static polish.
 license: MIT
 metadata:
   author: Bstack

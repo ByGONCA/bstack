@@ -5,4 +5,4 @@
 - **Project skills path**: `.claude/skills`
 - **Manifest**: `adapter.json`
 
-Claude Code discovers `SKILL.md` files via YAML frontmatter and supports both automatic matching and `/<skill-name>` manual invocation.
+Claude Code discovers `SKILL.md` files via YAML frontmatter and supports automatic matching, `/<skill-name>` manual invocation, and `--explicit-only` install-time `disable-model-invocation: true` injection.

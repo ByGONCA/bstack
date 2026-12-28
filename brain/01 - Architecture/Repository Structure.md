@@ -10,24 +10,25 @@ Every directory in Bstack has a clear purpose. Empty directories are avoided; pl
 
 ```text
 bstack/
+├── .github/workflows/ci.yml   # CI: validate, gen-registry --check, node:test (Linux + Windows)
 ├── .gitignore                 # Secrets, OS, runtime, volatile Obsidian state
 ├── README.md                  # Entry point & quick commands
 ├── AGENTS.md                  # AI agent instructions & verification gates
 ├── CHANGELOG.md               # Keep a Changelog + SemVer history
 ├── LICENSE                    # MIT License
 ├── core/                      # Shared standards (principles, routing, quality, arch)
-├── skills/                    # Canonical source tree (6 categories, 0 skills yet)
+├── skills/                    # Canonical source tree (6 active categories, 30 native skills)
 ├── templates/                 # SKILL, README, and EVALUATION templates
-├── evaluations/               # Scaffolding (datasets, test-cases, baselines, results)
+├── evaluations/               # Planned eval suites (30/30 skills) + datasets/baselines/results
 ├── adapters/                  # Isolated manifests for Cursor, Claude Code, Codex, Antigravity
 ├── scripts/                   # Zero-dependency Node.js (.mjs) tooling & node:test suite
 │   ├── lib/                   # Shared helpers (fs-utils, yaml-lite, frontmatter, config)
-│   ├── install/               # install.mjs
-│   ├── sync/                  # sync.mjs
-│   ├── validate/              # validate.mjs
-│   ├── evaluate/              # evaluate.mjs (scaffolding only)
-│   └── tests/                 # install.test.mjs, validate.test.mjs
-├── integrations/              # external-skills.yml (read-only Poteto/pstack registry)
+│   ├── install/               # install.mjs (copy/symlink + --explicit-only)
+│   ├── sync/                  # sync.mjs, gen-registry.mjs
+│   ├── validate/              # validate.mjs (structure, budgets, refs, wikilinks)
+│   ├── evaluate/              # evaluate.mjs (scaffolding & coverage reporter)
+│   └── tests/                 # install, validate, yaml-frontmatter, obsidian-scripts tests
+├── integrations/              # external-skills.yml (read-only external skills registry)
 ├── config/                    # bstack.yml, categories.yml, platforms.yml
 ├── brain/                     # Directly openable Obsidian Vault
 └── docs/                      # Technical documentation synced with repo

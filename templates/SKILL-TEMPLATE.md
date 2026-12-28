@@ -1,10 +1,10 @@
 ---
 name: replace-with-skill-name
-description: State what this skill does and when an agent should activate it. Keep under 1024 characters and use concrete triggers.
+description: State what this skill does, when an agent should activate it, and explicit negative boundaries (Not for ...). Keep <=400 chars for lean startup context (spec hard cap 1024).
 license: MIT
 metadata:
   author: Bstack
-  version: "0.1.0"
+  version: "1.0.0"
 ---
 
 # Skill Title
@@ -31,7 +31,7 @@ metadata:
 
 ## Operating Principles
 
-<!-- State only the rules specific to this skill. Reference `core/PRINCIPLES.md` instead of copying shared standards. -->
+<!-- State only the concise rules specific to this skill so the file works standalone even when installed flat outside the Bstack repo. Keep SKILL.md <=300 lines (hard ceiling 500); move heavy detail to references/. -->
 
 ## Workflow
 
@@ -60,7 +60,7 @@ metadata:
 
 - [ ] Primary deliverable created or updated as requested.
 - [ ] Constraints respected.
-- [ ] Verification executed and reported truthfully.
+- [ ] Verification executed and reported truthfully (with a 1-line micro-trace when meaningful action occurred).
 
 ## References
 

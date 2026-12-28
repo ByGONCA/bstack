@@ -10,6 +10,7 @@
   "supportsManualSlashInvocation": true,
   "supportedFrontmatterFields": ["name", "description", "license", "compatibility", "metadata"],
   "experimentalFrontmatterFields": ["allowed-tools"],
+  "proprietaryOptionalFields": ["disable-model-invocation"],
   "protectedEntries": [],
   "notes": "Local machine inspection (2026-12-27) verified ~/.gemini/config/skills exists and holds active skills while ~/.gemini/antigravity/skills does not exist. Use --dest to override."
 }

@@ -2,13 +2,13 @@
 title: Product Category
 type: category
 category_id: product
-status: active-empty
+status: active
 ---
 
 # Product
 
 - **Directory**: `skills/product/`
-- **Status**: Active directory, **0 implemented skills** (foundation only)
+- **Status**: Active (**2 implemented skills**)
 
 ## Purpose
 Product strategy, requirements, prioritization, user experience, and product validation.
@@ -34,4 +34,7 @@ Product strategy, requirements, prioritization, user experience, and product val
 [[Design]] · [[Engineering]] · [[Categories Index]]
 
 ## Existing Skills
-*None implemented yet.* Track future additions in [[Skill Registry]].
+- `spec-architect` — Lean, verifiable feature specifications (`/spec`) with problem framing, explicit non-goals, acceptance criteria, edge-case matrix, and vertical slices before coding.
+- `idea-forge` — Divergent-then-convergent ideation using 5 orthogonal lenses (first principles, 10x leverage, user friction, cross-domain transfer, devil's advocate) with an anti-slop filter and ranked portfolio.
+
+Track future additions in [[Skill Registry]].

@@ -8,7 +8,7 @@ status: active
 # Orchestration
 
 - **Directory**: `skills/orchestration/`
-- **Status**: Active (**9 implemented skills**)
+- **Status**: Active (**10 implemented skills**)
 
 ## Purpose
 Multi-agent coordination, model selection, delegation, parallel execution, and workflow management.
@@ -25,15 +25,15 @@ Multi-agent coordination, model selection, delegation, parallel execution, and w
 - Autonomous orchestrator runtime (explicitly out of scope in Foundation; see [[Roadmap]]).
 
 ## Examples of Future Capabilities *(planned, not implemented)*
-- Subagent brief template workflow.
-- Cross-review panel coordination.
-- Budget-aware model routing guidelines.
+- Automated multi-skill benchmark orchestration (Phase 6).
+- Cross-repository release coordination workflows.
 
 ## Related Categories
 [[Core]] · [[Engineering]] · [[Categories Index]]
 
 ## Existing Skills
 - `obsidian-orchestrator` — Routes and coordinates the 6 specialized Obsidian Knowledge Engineering skills.
+- `obsidian-setup` — Interactive, zero-destruction setup wizard (`/obsidian-setup`) to create a new AI Obsidian vault or safely upgrade an existing one after inspecting, asking targeted questions, and previewing changes.
 - `ui-design-orchestrator` — Routes the 4-stage UI design-to-engineering pipeline (`responsive-layout-architect` → `ui-anti-slop` → `ui-alignment-ruler` → `ui-motion-craft`).
 - `subagent-designer` — Designs reusable provider-agnostic subagent blueprints, standalone delegation briefs, and audits existing subagents/briefs (optional `poteto-mode` kickoff hook).
 - `workflow-architect` — Designs and optimizes lean, verifiable execution DAGs, execution tiers, entry/exit gates, and compact handoffs (complements `poteto-mode` playbooks and `swarm`).
