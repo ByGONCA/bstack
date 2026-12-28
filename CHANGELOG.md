@@ -49,6 +49,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Sem
 - `ADR-0007 Active-Skills Governance and Context Budget` (superseding `ADR-0006 Foundation-Only Scope`).
 
 ### Fixed
+- **Audit Phase 1 & 2 fixes (scanners, brief linter, install/sync, `ship-guard`, `bstack-mode` token diet):**
+  - `security-audit/scripts/scan-security.mjs`: detect multiline SQL template interpolation, SQL string concatenation, Python SQL f-strings, and Google `AIza` keys; stop double-counting `sk-ant-` as OpenAI; ignore gitignored `.env` files; support `bstack-security-ignore` marker; clarify in `SKILL.md` that 0 scanner hits does not prove security.
+  - `deps-and-permissions-guard/scripts/scan-deps.mjs`: flag `https://`/`http://` URLs, unpinned `git://`/`git+`/`github:`/`gitlab:`/`bitbucket:`, and unpinned `owner/repo` shorthand as `P0`.
+  - `subagent-designer/scripts/lint-brief.mjs`: require real markdown headings with non-empty content, reject negated scope (`not read-only`), flag unguarded destructive actions (`delete prod`, `drop database`, `rm -rf`, `force-push`) as `P0`, and mark output `structuralLintOnly: true`.
+  - `scripts/install/install.mjs` & `scripts/sync/sync.mjs`: preserve `manifest.mode` (`symlink` vs `copy`) on default `sync`, preserve `explicitOnly` on non-sync reinstall (with `--no-explicit-only` opt-out), and report newly available canonical skills during `sync` (with `--add-new` opt-in).
+  - `orchestration/ship-guard/SKILL.md`: wire `db-migration-guard`, `deps-and-permissions-guard`, and `test-guard` into Step 3 and forbid `quick` mode when touching auth/RLS/crypto, migrations, payments, or dependencies.
+  - `core/bstack-mode/SKILL.md` (`v2.1.0`): shrunk from `~1912 tok` (`7648 ch`) to `~927 tok` (`3707 ch`, -51.5%), removing the `npx skills check` rule and compacting the routing map; fixed `skill-doctor` cross-workspace repo path; updated `README.md`, `AGENTS.md`, and `config/bstack.yml`.
 - **A1:** `scripts/install/install.mjs` now rejects symlinks on `destRoot` and **every** intermediate directory segment down to `destFile` in copy mode.
 - **A2:** `scripts/install/install.mjs` safely removes orphaned files and orphaned skills during `--sync` only when destination hashes still match baseline (preserving locally edited files as conflicts).
 - **A3:** `scripts/validate/validate.mjs` enforces the `alwaysLoadedEstTokens` ceiling, counts `description` even when `name` is missing, ignores fenced code blocks when checking local refs, and fixes trailing-newline line counts.

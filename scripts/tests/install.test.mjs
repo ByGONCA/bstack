@@ -223,3 +223,71 @@ test("sync removes orphaned skill directory including empty subdirs and does not
     fs.rmSync(dest, { recursive: true, force: true });
   }
 });
+
+test("sync preserves symlink mode from manifest, reports new skills, and supports --add-new", () => {
+  const repo = createFixtureRepo();
+  const dest = makeTempDir("bstack-dest-sym-");
+  try {
+    const first = runInstall({ repoRoot: repo, platform: "cursor", dest, mode: "symlink", modeExplicit: true });
+    assert.equal(first.platforms[0].installed.length, 2);
+    assert.equal(first.platforms[0].errors.length, 0);
+
+    // Sync with default options (mode: "copy", modeExplicit: false) must preserve symlink mode with 0 conflicts
+    const synced = runInstall({ repoRoot: repo, platform: "cursor", dest, syncOnly: true });
+    assert.equal(synced.platforms[0].mode, "symlink");
+    assert.equal(synced.platforms[0].skippedConflict.length, 0);
+    assert.equal(synced.platforms[0].unchanged.length, 2);
+
+    // Add a new canonical skill; default sync reports it in notes, --add-new installs it
+    const extraDir = path.join(repo, "skills", "engineering", "extra-skill");
+    fs.mkdirSync(extraDir, { recursive: true });
+    fs.writeFileSync(
+      path.join(extraDir, "SKILL.md"),
+      "---\nname: extra-skill\ndescription: Extra skill for add-new test.\n---\n# Extra\n",
+      "utf8"
+    );
+    const syncNote = runInstall({ repoRoot: repo, platform: "cursor", dest, syncOnly: true });
+    assert.equal(syncNote.platforms[0].notes.some((n) => n.includes("extra-skill") && n.includes("--add-new")), true);
+    assert.equal(fs.existsSync(path.join(dest, "extra-skill")), false);
+
+    const syncAdd = runInstall({ repoRoot: repo, platform: "cursor", dest, syncOnly: true, addNew: true });
+    assert.equal(syncAdd.platforms[0].installed.includes("extra-skill"), true);
+    assert.equal(fs.existsSync(path.join(dest, "extra-skill")), true);
+  } finally {
+    fs.rmSync(repo, { recursive: true, force: true });
+    fs.rmSync(dest, { recursive: true, force: true });
+  }
+});
+
+test("reinstall preserves explicitOnly from manifest unless --no-explicit-only is passed", () => {
+  const repo = createFixtureRepo();
+  const dest = makeTempDir("bstack-dest-exp-");
+  fs.writeFileSync(
+    path.join(repo, "adapters", "cursor", "adapter.json"),
+    JSON.stringify({
+      id: "cursor",
+      name: "Cursor",
+      experimentalFrontmatterFields: ["allowed-tools"],
+      proprietaryOptionalFields: ["disable-model-invocation"],
+      protectedEntries: [".system"],
+    })
+  );
+  try {
+    runInstall({ repoRoot: repo, platform: "cursor", dest, explicitOnly: true });
+    const skillPath = path.join(dest, "demo-skill", "SKILL.md");
+    assert.equal(fs.readFileSync(skillPath, "utf8").includes("disable-model-invocation: true"), true);
+
+    // Reinstall without --explicit-only should preserve it and note how to disable
+    const reinstall = runInstall({ repoRoot: repo, platform: "cursor", dest });
+    assert.equal(fs.readFileSync(skillPath, "utf8").includes("disable-model-invocation: true"), true);
+    assert.equal(reinstall.platforms[0].notes.some((n) => n.includes("--no-explicit-only")), true);
+
+    // Explicit opt-out removes disable-model-invocation
+    const optOut = runInstall({ repoRoot: repo, platform: "cursor", dest, noExplicitOnly: true });
+    assert.equal(optOut.platforms[0].updated.includes("demo-skill"), true);
+    assert.equal(fs.readFileSync(skillPath, "utf8").includes("disable-model-invocation: true"), false);
+  } finally {
+    fs.rmSync(repo, { recursive: true, force: true });
+    fs.rmSync(dest, { recursive: true, force: true });
+  }
+});

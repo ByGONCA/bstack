@@ -20,11 +20,12 @@ Keep a growing skill catalog **lean, conflict-free, and actually working across 
 
 ## Workflow
 
-1. **Run deterministic health checks first**:
+1. **Locate the Bstack repository & run deterministic health checks first**:
+   - Inside the Bstack repo, run directly from `.`. When invoked from another workspace (flat global install), resolve `<bstack-repo>` from `$env:BSTACK_REPO` / `$BSTACK_REPO` or ask the user for the local clone path.
    ```powershell
-   node scripts/doctor/doctor.mjs
-   node scripts/validate/validate.mjs
-   node scripts/sync/gen-registry.mjs --check
+   node "<bstack-repo>/scripts/doctor/doctor.mjs"
+   node "<bstack-repo>/scripts/validate/validate.mjs"
+   node "<bstack-repo>/scripts/sync/gen-registry.mjs" --check
    ```
 2. **Audit trigger clarity & token weight**: Flag overlapping `description` triggers, missing negative boundaries (`not for ...`), or allowlist bloat pushing `explicitOnly` tokens up unnecessarily.
 3. **Check micro-trace & eval coverage**: Confirm every active skill has a 1-line micro-trace and a matching suite in `evaluations/test-cases/`.

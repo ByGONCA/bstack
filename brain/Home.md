@@ -10,7 +10,7 @@ updated: 2026-12-28
 Welcome to the Obsidian Vault and long-term architectural memory of **Bstack**, a public, open-source, multi-platform AI skills ecosystem built on the open Agent Skills specification (`https://github.com/ByGONCA/bstack`).
 
 > [!IMPORTANT] Current Phase: Active Skills (`0.4.0`)
-> Foundation is complete and **39 native skills** are implemented across all 6 categories — `core/` (4), `engineering/` (15), `design/` (5), `orchestration/` (10), `security/` (2), and `product/` (3) — routed lazily through `/bstack-mode` (`~241 tok` in `--explicit-only` mode). Status labels below distinguish **Implemented**, **Partially Verified**, **Planned**, and **Unverified** items.
+> Foundation is complete and **39 native skills** are implemented across all 6 categories — `core/` (4), `engineering/` (15), `design/` (5), `orchestration/` (10), `security/` (2), and `product/` (3) — routed lazily through `/bstack-mode` (`~517 tok` with 9 allowlisted skills in `--explicit-only` mode). Status labels below distinguish **Implemented**, **Partially Verified**, **Planned**, and **Unverified** items.
 
 ## Mission
 
@@ -55,4 +55,4 @@ Give the owner a single, platform-independent, versioned source of truth for reu
 
 ## Next Step
 
-Run live A/B behavioral evaluations against the planned suites in `evaluations/test-cases/` (or install all 22 skills globally via `npx skills add ByGONCA/bstack -g`).
+Run live A/B behavioral evaluations against the planned suites in `evaluations/test-cases/` (or install all 39 skills globally via `node scripts/install/install.mjs --platform all --explicit-only` or `npx skills add ByGONCA/bstack -g`).

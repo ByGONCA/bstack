@@ -61,12 +61,19 @@ for (const manifestPath of manifests) {
     }
   }
 
+  const SEMVER_OR_LOCAL_RE = /^(?:[\^~>=<]*\d+\.\d+\.\d+(?:[-+][^\s]+)?|[\^~]?\d+(?:\.\d+)?(?:\.x)?|workspace:|catalog:|npm:|file:|link:)/i;
   for (const [dep, spec] of Object.entries(allDeps)) {
     const s = String(spec).trim();
-    if (s === "*" || s === "latest" || s === "next") {
+    if (s === "*" || s === "latest" || s === "next" || s === "canary") {
       findings.push({ severity: "P1", file: rel, rule: "floating-version", message: `Unpinned dependency "${dep}": "${s}".` });
-    } else if (/^(?:http:|git\+|github:)/i.test(s) && !s.includes("#")) {
+    } else if (/^https?:\/\//i.test(s)) {
+      findings.push({ severity: "P0", file: rel, rule: "unpinned-remote-url", message: `Remote URL dependency "${dep}" bypasses registry integrity: "${s}".` });
+    } else if (/^(?:git:\/\/|git\+|github:|gitlab:|bitbucket:)/i.test(s) && !s.includes("#")) {
       findings.push({ severity: "P0", file: rel, rule: "unpinned-remote-dep", message: `Remote dependency "${dep}" has no pinned commit/tag: "${s}".` });
+    } else if (/^[a-z0-9_.-]+\/[a-z0-9_.-]+$/i.test(s)) {
+      findings.push({ severity: "P0", file: rel, rule: "unpinned-remote-shorthand", message: `GitHub shorthand dependency "${dep}" has no pinned commit/tag: "${s}".` });
+    } else if (!SEMVER_OR_LOCAL_RE.test(s) && !s.includes("#")) {
+      findings.push({ severity: "P1", file: rel, rule: "non-semver-specifier", message: `Non-semver dependency specifier "${dep}": "${s}".` });
     }
   }
 

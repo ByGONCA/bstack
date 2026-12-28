@@ -109,7 +109,7 @@ test("validator catches platforms.yml vs adapter.json path mismatch", () => {
 test("validator reports explicitOnly token estimate and rejects unknown explicit_only_allowlist entries", () => {
   const real = runValidation(DEFAULT_REPO_ROOT);
   assert.equal(real.ok, true);
-  assert.equal(real.stats.explicitOnlyAllowlistCount, 5);
+  assert.equal(real.stats.explicitOnlyAllowlistCount, 9);
   assert.equal(real.stats.explicitOnlyEstTokens > 0 && real.stats.explicitOnlyEstTokens < real.stats.alwaysLoadedEstTokens, true);
 
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "bstack-allow-"));

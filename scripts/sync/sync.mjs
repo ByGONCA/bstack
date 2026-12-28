@@ -12,7 +12,10 @@ function parseArgs(argv) {
     category: null,
     skill: null,
     mode: "copy",
+    modeExplicit: false,
     explicitOnly: false,
+    noExplicitOnly: false,
+    addNew: false,
     dryRun: false,
     json: false,
     syncOnly: true,
@@ -32,10 +35,15 @@ function parseArgs(argv) {
     else if (arg === "--dest") opts.dest = requireVal(arg, ++i);
     else if (arg === "--category") opts.category = requireVal(arg, ++i);
     else if (arg === "--skill") opts.skill = requireVal(arg, ++i);
-    else if (arg === "--mode") opts.mode = requireVal(arg, ++i);
+    else if (arg === "--mode") {
+      opts.mode = requireVal(arg, ++i);
+      opts.modeExplicit = true;
+    }
     else if (arg === "--repo-root") opts.repoRoot = path.resolve(requireVal(arg, ++i));
     else if (arg === "--dry-run") opts.dryRun = true;
     else if (arg === "--explicit-only") opts.explicitOnly = true;
+    else if (arg === "--no-explicit-only") opts.noExplicitOnly = true;
+    else if (arg === "--add-new") opts.addNew = true;
     else if (arg === "--json") opts.json = true;
     else if (arg === "--help" || arg === "-h") opts.help = true;
     else throw new Error(`Unknown argument: ${arg}`);
@@ -52,7 +60,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
 Updates previously installed Bstack skills recorded in .bstack-manifest.json.
 Refuses to silently overwrite locally modified destination files.
 
-Options mirror scripts/install/install.mjs (--scope, --project-root, --dest, --category, --skill, --mode, --explicit-only, --dry-run, --json).`);
+Options mirror scripts/install/install.mjs (--scope, --project-root, --dest, --category, --skill, --mode, --explicit-only, --no-explicit-only, --add-new, --dry-run, --json).`);
       process.exit(0);
     }
     const report = runInstall(opts);

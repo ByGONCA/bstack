@@ -16,7 +16,7 @@ Central index of native Bstack skills. External skills (such as Poteto/pstack) a
 
 | Skill Name | Category | Status | Version | Description | Canonical Path | Eval Case |
 |---|---|---|---|---|---|---|
-| `bstack-mode` | `core` | active | `2.0.0` | Thin lazy-loading router (/bstack-mode) for all 39 Bstack skills and slash commands. Opens 0, 1, or the minimal subset on demand to keep context tiny. Use on /bstack-mode. | `skills/core/bstack-mode/` | `evaluations/test-cases/core-bstack-mode-suite.md` |
+| `bstack-mode` | `core` | active | `2.1.0` | Thin lazy-loading router (/bstack-mode) for all 39 Bstack skills and slash commands. Opens 0, 1, or the minimal subset on demand to keep context tiny. Use on /bstack-mode. | `skills/core/bstack-mode/` | `evaluations/test-cases/core-bstack-mode-suite.md` |
 | `deep-research` | `core` | active | `1.0.0` | Primary-source web/docs/API research with version/date tracking, counter-evidence, and parallel option comparison. Use for libs/APIs/trade-offs; not repo audits or ideation. | `skills/core/deep-research/` | `evaluations/test-cases/core-deep-research-suite.md` |
 | `dictation-intent` | `core` | active | `1.0.0` | Resolve likely voice-dictation/Wispr Flow errors (mixed PT/EN swaps, garbled tech terms) from repo context. Activate only on probable transcription errors; skip clean prompts. | `skills/core/dictation-intent/` | `evaluations/test-cases/core-dictation-intent-suite.md` |
 | `skill-doctor` | `core` | active | `1.0.0` | Audit Bstack skill health—trigger overlap, token budget, installed host drift, explicit-only mode, and micro-trace coverage via doctor.mjs & validate.mjs. Use on /skill-eval or skill tuning. | `skills/core/skill-doctor/` | `evaluations/test-cases/core-skill-doctor-suite.md` |

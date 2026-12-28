@@ -31,7 +31,7 @@ Find real, exploitable security defects before code ships—starting with a dete
    ```powershell
    node scripts/scan-security.mjs <target-path> --limit 30
    ```
-   Use `--summary` first on large repositories to inspect counts without flooding context. Never print raw secret values—the scanner redacts them automatically.
+   Use `--summary` first on large repositories to inspect counts without flooding context. Never print raw secret values—the scanner redacts them automatically. **Important:** `0` scanner hits **never** proves code is secure (regex only catches obvious patterns; run `semgrep` / `gitleaks` when installed and always audit auth/RLS/business logic manually). For intentional test fixtures, mark the line with `bstack-security-ignore`.
 3. **Audit high-risk boundaries manually** (load `references/security-checklist.md` for the relevant domain only):
    - **AuthN / AuthZ / RLS**: Verify every mutating and sensitive read path enforces identity + ownership/tenant checks on the server (never trust client-supplied `userId`/`role`).
    - **Untrusted inputs**: Trace user/external inputs to SQL queries, shell commands, filesystem paths, HTML sinks, and outbound HTTP requests (SSRF).

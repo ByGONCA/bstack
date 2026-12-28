@@ -13,10 +13,13 @@ integrations_file: integrations/external-skills.yml
 default_install_mode: copy
 allow_symlink_mode: true
 state_file_name: .bstack-manifest.json
-main_development_model: Gemini Helium (Medium)
 explicit_only_allowlist:
   - bstack-mode
   - dictation-intent
   - deep-research
   - codebase-research
   - idea-forge
+  - ship-guard
+  - security-audit
+  - ui-design-orchestrator
+  - obsidian-context-engineering

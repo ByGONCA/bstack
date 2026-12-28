@@ -26,7 +26,10 @@ function parseArgs(argv) {
     category: null,
     skill: null,
     mode: "copy",
+    modeExplicit: false,
     explicitOnly: false,
+    noExplicitOnly: false,
+    addNew: false,
     dryRun: false,
     json: false,
     repoRoot: DEFAULT_REPO_ROOT,
@@ -45,10 +48,14 @@ function parseArgs(argv) {
     else if (arg === "--dest") opts.dest = requireVal(arg, ++i);
     else if (arg === "--category") opts.category = requireVal(arg, ++i);
     else if (arg === "--skill") opts.skill = requireVal(arg, ++i);
-    else if (arg === "--mode") opts.mode = requireVal(arg, ++i);
-    else if (arg === "--repo-root") opts.repoRoot = path.resolve(requireVal(arg, ++i));
+    else if (arg === "--mode") {
+      opts.mode = requireVal(arg, ++i);
+      opts.modeExplicit = true;
+    } else if (arg === "--repo-root") opts.repoRoot = path.resolve(requireVal(arg, ++i));
     else if (arg === "--dry-run") opts.dryRun = true;
     else if (arg === "--explicit-only") opts.explicitOnly = true;
+    else if (arg === "--no-explicit-only") opts.noExplicitOnly = true;
+    else if (arg === "--add-new") opts.addNew = true;
     else if (arg === "--json") opts.json = true;
     else if (arg === "--help" || arg === "-h") {
       opts.help = true;
@@ -166,7 +173,10 @@ export function runInstall(rawOpts = {}) {
     category: null,
     skill: null,
     mode: "copy",
+    modeExplicit: false,
     explicitOnly: false,
+    noExplicitOnly: false,
+    addNew: false,
     dryRun: false,
     syncOnly: false,
     repoRoot: DEFAULT_REPO_ROOT,
@@ -261,9 +271,26 @@ export function runInstall(rawOpts = {}) {
     }
 
     let manifestDirty = false;
+    const effectiveMode =
+      opts.syncOnly && !opts.modeExplicit && (manifest.mode === "copy" || manifest.mode === "symlink")
+        ? manifest.mode
+        : opts.mode;
+    pReport.mode = effectiveMode;
+
+    const newlyAvailableSkills = opts.syncOnly
+      ? skills.filter((s) => !manifest.skills[s.name])
+      : [];
     const selectedSkills = opts.syncOnly
-      ? skills.filter((s) => Boolean(manifest.skills[s.name]))
+      ? opts.addNew
+        ? skills
+        : skills.filter((s) => Boolean(manifest.skills[s.name]))
       : skills;
+
+    if (opts.syncOnly && !opts.addNew && newlyAvailableSkills.length > 0 && Object.keys(manifest.skills).length > 0) {
+      const names = newlyAvailableSkills.map((s) => s.name);
+      const preview = names.length <= 5 ? names.join(", ") : `${names.slice(0, 5).join(", ")} (+${names.length - 5} more)`;
+      pReport.notes.push(`${newlyAvailableSkills.length} new canonical skill(s) available (${preview}); pass --add-new or run install.mjs to install them.`);
+    }
 
     if (opts.syncOnly && selectedSkills.length === 0 && Object.keys(manifest.skills).length === 0) {
       pReport.notes.push("No previously installed Bstack skills recorded in manifest to sync.");
@@ -271,13 +298,13 @@ export function runInstall(rawOpts = {}) {
       continue;
     }
 
-    if (opts.mode === "copy" && isSymlink(destRoot)) {
+    if (effectiveMode === "copy" && isSymlink(destRoot)) {
       pReport.errors.push(`Destination root is a symlink; refusing to write through it in copy mode: ${destRoot}`);
       report.platforms.push(pReport);
       continue;
     }
 
-    if (opts.mode === "symlink" && opts.explicitOnly) {
+    if (effectiveMode === "symlink" && opts.explicitOnly) {
       pReport.notes.push("Option --explicit-only is ignored in symlink mode (canonical SKILL.md files are never modified).");
     }
 
@@ -327,7 +354,7 @@ export function runInstall(rawOpts = {}) {
         continue;
       }
 
-      if (opts.mode === "symlink") {
+      if (effectiveMode === "symlink") {
         if (exists(targetSkillDir) && !isSymlink(targetSkillDir)) {
           pReport.skippedConflict.push({
             skill: skill.name,
@@ -384,7 +411,11 @@ export function runInstall(rawOpts = {}) {
       const recordedFiles = manifest.skills[skill.name]?.files || {};
       const nextFiles = { ...recordedFiles };
       const supportsDisableModelInv = (platform.adapter?.proprietaryOptionalFields || []).includes("disable-model-invocation");
-      const effectiveExplicitOnly = opts.explicitOnly || (opts.syncOnly && Boolean(manifest.skills[skill.name]?.explicitOnly));
+      const prevExplicitOnly = Boolean(manifest.skills[skill.name]?.explicitOnly);
+      const effectiveExplicitOnly = opts.noExplicitOnly ? false : opts.explicitOnly || prevExplicitOnly;
+      if (!opts.syncOnly && !opts.explicitOnly && !opts.noExplicitOnly && prevExplicitOnly && !pReport.notes.some((n) => n.includes("--no-explicit-only"))) {
+        pReport.notes.push("Preserving explicitOnly from existing manifest on reinstall (pass --no-explicit-only to disable).");
+      }
       const shouldInjectExplicitOnly =
         effectiveExplicitOnly &&
         supportsDisableModelInv &&
@@ -609,7 +640,7 @@ export function runInstall(rawOpts = {}) {
 
     if (!opts.dryRun && manifestDirty) {
       manifest.platform = platform.id;
-      manifest.mode = opts.mode;
+      manifest.mode = effectiveMode;
       manifest.updatedAt = new Date().toISOString();
       writeJson(manifestPath, manifest);
     }
@@ -644,8 +675,10 @@ Options:
   --dest <path>            Explicit destination override (single platform only)
   --category <id>          Install only skills in the specified category
   --skill <name>           Install only the named skill
-  --mode <copy|symlink>    Install mode (default: copy)
+  --mode <copy|symlink>    Install mode (default: copy; sync preserves manifest mode unless passed)
   --explicit-only          Inject disable-model-invocation: true in installed copies (where supported), keeping config/bstack.yml explicit_only_allowlist active
+  --no-explicit-only       Disable preserved explicitOnly mode when reinstalling or syncing
+  --add-new                With sync, also install newly added canonical skills not yet in the manifest
   --dry-run                Preview actions without writing any files
   --json                   Output machine-readable JSON report
   --help, -h               Show this help message`);

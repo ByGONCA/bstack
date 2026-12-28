@@ -17,8 +17,8 @@ Provide **one reliable parent slash command** to take work from "looks done" to 
 
 | Mode | When to Use | Stages Run |
 |---|---|---|
-| **`/ship-guard quick`** | Small, low-risk, localized change | Real tests/build → 1–2 `/cold-review` lenses → final verdict |
-| **`/ship-guard full`** *(default for features, merges, backend, risky fixes)* | Multi-file work, worktree merges, API/DB/auth, or release prep | Worktree integration (if any) → full test/build + `/backend-verify` → multi-lens `/cold-review` (with `diverse-panel` if critical) → fix & re-verify → final verdict |
+| **`/ship-guard quick`** | Small, localized, **low-risk** change only. **Forbidden** whenever auth/RLS/crypto, DB migrations, payments, or dependencies changed (upgrade automatically to `full`) | Real tests/build → 1–2 `/cold-review` lenses → final verdict |
+| **`/ship-guard full`** *(default for features, merges, backend, risky fixes)* | Multi-file work, worktree merges, API/DB/auth/migrations/deps, or release prep | Worktree integration (if any) → full test/build + conditional guards (`/backend-verify`, `/security-audit`, `/migrate`, `/deps-guard`, `/test-guard`) → multi-lens `/cold-review` (with `diverse-panel` if critical) → fix & re-verify → final verdict |
 
 ## Pipeline Order (Do Not Skip Gates)
 
@@ -30,10 +30,13 @@ Provide **one reliable parent slash command** to take work from "looks done" to 
    - Confirm the change solves the user's actual goal with the **smallest coherent diff** (no dead code, leftover debug prints, or unrelated churn).
    - If `poteto-mode` is active, apply its simplicity and `Prove It Works` standards.
 
-3. **Real Verification (Tests + Backend/UI Proof)**
+3. **Real Verification (Tests + Risk-Triggered Guards)**
    - Run the project's actual validation, typecheck, build, and test commands.
    - Whenever API routes, server actions, workers, queues, auth, or database/persistence logic changed, invoke **`backend-verify`** (`/backend-verify`) to produce the `PROVEN` | `MOCKED` | `UNVERIFIED` matrix.
    - Whenever auth, RLS, secrets, file uploads, webhooks, or payment logic changed, run **`security-audit`** (`/security-audit`) before signing off.
+   - Whenever SQL/ORM schema or migration files changed, run **`db-migration-guard`** (`/migrate`) to verify expand-contract safety, locks, indexes, and RLS.
+   - Whenever `package.json`, lockfiles, CI workflows, OAuth scopes, or external dependencies changed, run **`deps-and-permissions-guard`** (`/deps-guard`) before signing off.
+   - Whenever tests were added/modified or critical behavior lacks trustworthy assertions, run **`test-guard`** (`/test-guard`) to catch mock-only or hollow tests.
    - In `full` mode, when frontend layout, styling, or interactive UI changed, run a targeted **`ui-alignment-ruler`** / **`ui-anti-slop`** check before signing off.
 
 4. **Independent Zero-Context Review (`/cold-review`)**
@@ -78,6 +81,9 @@ Works standalone on any provider. When `poteto-mode` is active:
   - `worktree-merge-curator` — parallel worktree curation & overlap merging
   - `backend-verify` — real backend proof matrix (`PROVEN` | `MOCKED` | `UNVERIFIED`)
   - `security-audit` — deterministic secret/sink scan + OWASP/auth/RLS audit
+  - `db-migration-guard` — zero-downtime SQL/ORM migration, lock, index, and RLS guard
+  - `deps-and-permissions-guard` — dependency URL/version/script/scope audit
+  - `test-guard` — behavioral test quality & mock-drift audit
   - `ui-alignment-ruler` / `ui-anti-slop` — conditional frontend alignment & polish gate
   - `cold-review` — zero-context read-only specialist bug/error/security review
   - `model-routing` — cost/quality tier selection (`light`/`standard`/`heavy`/`diverse-panel`)

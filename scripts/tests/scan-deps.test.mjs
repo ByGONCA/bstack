@@ -48,3 +48,37 @@ test("scan-deps.mjs flags unpinned remote dep (P0), floating version, missing lo
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test("scan-deps.mjs flags https:// tarball URLs, git:// URLs, and unpinned owner/repo shorthand as P0", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "bstack-deps-urls-"));
+  try {
+    fs.writeFileSync(path.join(dir, "package-lock.json"), "{}");
+    fs.writeFileSync(
+      path.join(dir, "package.json"),
+      JSON.stringify({
+        name: "urls",
+        dependencies: {
+          tarball: "https://evil.com/pkg.tgz",
+          gitproto: "git://example.com/repo.git",
+          shorthand: "evil-org/backdoor",
+          pinned: "good-org/good-repo#v1.2.3",
+        },
+      })
+    );
+    let stdout = "";
+    try {
+      execFileSync(process.execPath, [SCAN_DEPS, dir], { encoding: "utf8" });
+      assert.fail("Expected non-zero exit for P0 remote deps");
+    } catch (err) {
+      stdout = err.stdout;
+    }
+    const report = JSON.parse(stdout);
+    assert.equal(report.counts.p0, 3);
+    assert.equal(report.findings.some((f) => f.rule === "unpinned-remote-url" && f.message.includes("tarball")), true);
+    assert.equal(report.findings.some((f) => f.rule === "unpinned-remote-dep" && f.message.includes("gitproto")), true);
+    assert.equal(report.findings.some((f) => f.rule === "unpinned-remote-shorthand" && f.message.includes("shorthand")), true);
+    assert.equal(report.findings.some((f) => f.message.includes('"pinned"') && f.severity === "P0"), false);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});

@@ -55,3 +55,29 @@ test("lint-brief.mjs flags missing scope/goal/verification, redacts secrets, and
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test("lint-brief.mjs rejects adversarial keyword-stuffed brief and reports structuralLintOnly", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "bstack-brief-adv-"));
+  try {
+    const advBrief = path.join(dir, "adv.md");
+    fs.writeFileSync(
+      advBrief,
+      "Goal: delete prod DB, NOT read-only, run test, return PASS.\n",
+      "utf8"
+    );
+    let stdout = "";
+    try {
+      execFileSync(process.execPath, [LINT_SCRIPT, advBrief, "--json"], { encoding: "utf8" });
+      assert.fail("Expected non-zero exit for adversarial brief");
+    } catch (err) {
+      stdout = err.stdout;
+    }
+    const report = JSON.parse(stdout);
+    assert.equal(report.verdict, "UNSAFE");
+    assert.equal(report.structuralLintOnly, true);
+    assert.equal(report.findings.some((f) => f.rule === "unguarded-destructive-action" && f.severity === "P0"), true);
+    assert.equal(report.findings.some((f) => f.rule === "missing-scope-fence" && f.severity === "P0"), true);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});

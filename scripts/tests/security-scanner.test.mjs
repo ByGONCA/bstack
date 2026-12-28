@@ -56,3 +56,55 @@ test("scan-security.mjs redacts secrets, flags .env and P0/P1 sinks, and exits n
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test("scan-security.mjs catches multiline SQL, SQL concat, Python f-string, Google key, single-counts Anthropic key, and respects ignore + .gitignore", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "bstack-sec-adv-"));
+  const fakeAnthropic = "sk-ant-api03-1234567890abcdefghijklmnop";
+  const fakeGoogle = "AIzaSyAbCdEfGhIjKlMnOpQrStUvWxYz0123456";
+  try {
+    execFileSync("git", ["init", "-q"], { cwd: dir });
+    fs.writeFileSync(path.join(dir, ".gitignore"), ".env\n", "utf8");
+    fs.writeFileSync(path.join(dir, ".env"), "LOCAL_ONLY=1\n", "utf8");
+    fs.writeFileSync(
+      path.join(dir, "queries.js"),
+      [
+        "const a = `SELECT *",
+        "  FROM users",
+        "  WHERE id = ${userId}`;",
+        'const b = "DELETE FROM sessions WHERE token = " + token;',
+        `const anth = "${fakeAnthropic}";`,
+        `const goog = "${fakeGoogle}";`,
+        "const ignored = eval(safeFixture); // bstack-security-ignore",
+      ].join("\n"),
+      "utf8"
+    );
+    fs.writeFileSync(
+      path.join(dir, "db.py"),
+      'cursor.execute(f"SELECT * FROM accounts WHERE id = {uid}")\n',
+      "utf8"
+    );
+
+    let stdout = "";
+    try {
+      execFileSync(process.execPath, [SCAN_SCRIPT, dir], { encoding: "utf8" });
+      assert.fail("Expected non-zero exit");
+    } catch (err) {
+      stdout = err.stdout;
+    }
+    const report = JSON.parse(stdout);
+    // Gitignored .env must NOT be flagged
+    assert.deepEqual(report.envFiles, []);
+    // Anthropic key must only match anthropic-key (not double-counted as openai-key)
+    const secretRules = report.secretHits.map((h) => h.rule);
+    assert.equal(secretRules.filter((r) => r === "anthropic-key").length, 1);
+    assert.equal(secretRules.includes("openai-key"), false);
+    assert.equal(secretRules.includes("google-api-key"), true);
+    // Multiline SQL, SQL concat, and Python f-string all caught; ignored eval skipped
+    assert.equal(report.sinkHits.some((s) => s.rule === "sql-template-interpolation" && s.line === 1), true);
+    assert.equal(report.sinkHits.some((s) => s.rule === "sql-concatenation" && s.severity === "P0"), true);
+    assert.equal(report.sinkHits.some((s) => s.rule === "sql-python-fstring" && s.severity === "P0"), true);
+    assert.equal(report.sinkHits.some((s) => s.rule === "dynamic-eval"), false);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});

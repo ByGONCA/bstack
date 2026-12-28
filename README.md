@@ -18,7 +18,7 @@ Canonical skills live once under `skills/<category>/<skill-name>/SKILL.md`. Plat
 ## Repository Layout
 
 - `core/` — Shared engineering principles, routing conventions, quality standards, and architecture summary.
-- `skills/` — Canonical category directories (`core`, `engineering`, `orchestration`, `design`, `security`, `product`). Ready for user-authored skills.
+- `skills/` — Canonical category directories (`core`, `engineering`, `orchestration`, `design`, `security`, `product`) containing Bstack's 39 native skills.
 - `templates/` — Authoring templates for `SKILL.md`, skill READMEs, and evaluations.
 - `evaluations/` — Scaffolding for datasets, test cases, baselines, and results.
 - `adapters/` — Isolated platform manifests and adapter documentation.
@@ -44,21 +44,29 @@ npx skills add ByGONCA/bstack --skill <skill-name>
 
 ## Quick Commands (Windows PowerShell / macOS / Linux)
 
-Requires Node.js >= 20 (verified on Node.js 24.21.0). Zero external packages required.
+Requires Node.js >= 22 (for `node --test` quoted glob support; verified on Node.js 24.21.0). Zero external packages required.
 
 ```powershell
-# Validate repository structure, config, templates, skills, and Obsidian links
+# Validate repository structure, config, templates, skills, context budget, and Obsidian links
 node scripts/validate/validate.mjs
+
+# Install globally with --explicit-only (keeps startup tiny via /bstack-mode + allowlist)
+node scripts/install/install.mjs --platform all --explicit-only
 
 # Dry-run install to Cursor (no files written)
 node scripts/install/install.mjs --platform cursor --dry-run
 
-# Sync previously installed skills (refuses to overwrite locally modified files)
+# Sync previously installed skills (preserves symlink/copy mode & explicitOnly; add --add-new for new skills)
 node scripts/sync/sync.mjs --platform cursor --dry-run
+
+# Check cross-host drift and token budgets
+node scripts/doctor/doctor.mjs
 
 # Run automated tests
 node --test "scripts/tests/*.test.mjs"
 ```
+
+Start sessions with `/bstack-mode` to lazily load only the skill needed for the active step.
 
 ## Opening the Obsidian Brain
 
