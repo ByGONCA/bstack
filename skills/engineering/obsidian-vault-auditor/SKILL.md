@@ -52,6 +52,8 @@ Follow Bstack source-repo standards (`core/PRINCIPLES.md`, `core/QUALITY-STANDAR
 
 ## Output: Audit Report
 
+Lead with 1 micro-trace line (`Obsidian audit: <PASS|FAIL> (<notes> notes, <brokenLinks> broken, <secretHits> secrets)`).
+
 - **Overall status** (`PASS` / `PASS WITH FINDINGS` / `FAIL`)
 - **Critical & High-priority findings** (ID, location, evidence, impact, fix)
 - **Medium, Low & Informational findings**

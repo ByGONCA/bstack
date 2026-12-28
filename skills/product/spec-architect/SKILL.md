@@ -48,6 +48,7 @@ Eliminate vague requirements and scope creep before a single line of code is wri
 
 ## Completion Criteria
 
+- Lead with 1 micro-trace line: `Spec: drafted (<N> ACs, <N> non-goals, <N> slices)`.
 - Spec includes Problem/Goal, explicit Non-Goals, testable Acceptance Criteria, Edge Cases, and Vertical Slices.
 - Every open ambiguity is either resolved by the user or explicitly listed under `Open Questions / Assumptions`.
 

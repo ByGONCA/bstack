@@ -48,6 +48,7 @@ Stop guess-and-patch debugging. Reproduce the failure or latency issue determini
 
 ## Completion Criteria
 
+- Lead with 1 micro-trace line: `Debug: fixed root cause (<file:line>) — before/after verified`.
 - Exact root cause identified with `file:line` evidence.
 - Failing reproduction now passes (with regression test or measured before/after benchmark).
 - All temporary instrumentation removed.

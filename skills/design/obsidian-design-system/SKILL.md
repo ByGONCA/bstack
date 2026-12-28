@@ -63,7 +63,7 @@ Make Obsidian documentation look like **sharp, maintainable technical documentat
 
 ## Output
 
-Concise summary of layout changes applied (document type matched, elements improved, clutter removed, existing conventions preserved) and any optional non-destructive suggestions.
+Lead with 1 micro-trace line (`Obsidian design: <doc-type> formatted — <key cleanup>`) plus a concise summary of layout changes applied (document type matched, elements improved, clutter removed, existing conventions preserved) and any optional non-destructive suggestions.
 
 ## References
 

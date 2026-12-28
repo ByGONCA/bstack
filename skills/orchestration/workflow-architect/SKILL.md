@@ -83,6 +83,7 @@ Audit the current flow for the 5 highest-impact wastes:
 
 ## Completion Criteria
 
+- Lead with 1 micro-trace line: `Workflow: <designed|optimized> (<N> stages, <script|parallel|serial>)`.
 - **Design**: One concise workflow containing done predicate, per-step execution tier, sequential vs. parallel DAG, isolated state boundaries, entry/exit gates, handoff packet shape, and failure/pause rules.
 - **Optimize**: Concrete bottleneck list (grounded in the actual workflow) plus a leaner revised DAG explaining what was removed, scripted, reordered, or isolated.
 

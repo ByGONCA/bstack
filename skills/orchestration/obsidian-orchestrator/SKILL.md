@@ -64,7 +64,7 @@ If two skills disagree:
 - Never force downstream skills to re-read files already inspected and summarized in the handoff packet.
 - Never create unnecessary intermediate reports.
 - Never bypass authorization gates owned by specialized skills (deletes, bulk renames, cross-vault moves, plugin installs).
-- Stop immediately when the task objective and verification complete.
+- Stop immediately when the task objective and verification complete, emitting 1 micro-trace line (`Obsidian pipeline: <scenario> (<skills run>) — <PASS|ISSUES>`).
 
 ## References
 

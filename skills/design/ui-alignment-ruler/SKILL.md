@@ -34,6 +34,7 @@ metadata:
 - `display: contents` parents are bypassed automatically by `ruler-overlay.js` when measuring parent boxes.
 
 ## Output & Gate
+- Micro-trace (when standalone): `UI align: <deviations> deltas, Motion Gate <PASS|BLOCKED> (<live|static>)`.
 - Deviation table (empty if clean) + Light/Dark hairline status + screenshots captured (or static-only note).
 - **Motion Gate**: `PASS` (ready for `ui-motion-craft`) or `BLOCKED` (list remaining items).
 - *Skip standalone report when running under `ui-design-orchestrator` (merged into its final summary).*

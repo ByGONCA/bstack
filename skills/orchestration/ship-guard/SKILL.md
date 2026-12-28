@@ -47,7 +47,7 @@ Provide **one reliable parent slash command** to take work from "looks done" to 
    - **2-strike rule**: if two fixes sharing the same assumption fail the same gate, stop guessing—write the premise down, test it directly, or escalate `BLOCKED`.
 
 6. **Final Verdict (One Compact Report)**
-   Emit **one** honest summary replacing separate stage dumps:
+   Emit **one** honest summary replacing separate stage dumps (lead with 1 micro-trace line: `Ship guard (<quick|full>): <READY TO SHIP|BLOCKED> — P0=<n>, P1=<n>`):
    - **Verdict**: `READY TO SHIP` *(zero `P0`/`P1`, critical checks `PROVEN`)* **or** `BLOCKED` *(proven `P0`/`P1` open or critical path `UNVERIFIED`)*.
    - **Worktrees merged**: `<summary or "n/a">`.
    - **Verification proof**: exact commands run + exit codes; backend matrix summary (`PROVEN` / `MOCKED` / `UNVERIFIED`).

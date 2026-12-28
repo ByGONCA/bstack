@@ -32,4 +32,5 @@ Typography carries most of the perceived quality of a screen:
 
 - **Actionable empty states**: Pair 1 plain-language sentence with 1 clear next action — not just a grey icon saying "No data".
 - **Subtle interactive states**: Give nav items, table rows, and buttons crisp `hover`, `focus-visible`, and `active` feedback (subtle tint or ink shift, never loud color jumps).
+- **Own your primitives (HTML/CSS before JS)**: Build bespoke buttons, cards, badges, tabs, disclosures, dialogs, and drawers with semantic HTML and modern CSS (`<dialog>`, `<details>`, CSS variables, container queries, `:focus-visible`) so the UI feels uniquely crafted and stays fast. Avoid dropping in generic JS component widgets or JS-driven layout/hover hacks—use minimal JS only for real state, async flows, or complex keyboard behavior.
 - **Human copy**: Short, direct labels written for the user's task, free of hype words.

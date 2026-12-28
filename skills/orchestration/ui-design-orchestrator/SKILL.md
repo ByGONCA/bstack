@@ -23,7 +23,7 @@ metadata:
 - **Fresh-context review (full builds / major redesigns)**: Before final handoff on a full pipeline run, invoke `cold-review` (or an independent read-only subagent) focused solely on catching residual slop, dead controls, missing A11y basics, and contrast bugs — agents often miss these inside the same build context. When screenshots are available, also answer 3 art-direction questions and apply **1** targeted polish pass if needed: *(1) What looks most generic/AI-made? (2) Where is hierarchy weakest? (3) What single visual change lifts this from 7/10 to 9/10?*
 
 ## Completion Report (Replaces Individual Stage Reports)
-When chained, emit **one** compact summary:
+When chained, emit **one** compact summary (lead with 1 micro-trace line: `UI pipeline: slop <b->a>, align <N deltas/static>, motion <PASS|skip>`):
 - Clarifications resolved (or pending).
 - Matrix & Wiring status (`WIRED` / `MISSING-BACKEND` / `EXPLICIT-MOCK`).
 - Scores: AI Slop (`before -> after`, lower is better), Alignment deviations (`0` remaining / static-only), Fluidity (`before -> after`, higher is better).

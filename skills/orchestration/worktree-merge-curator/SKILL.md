@@ -76,6 +76,7 @@ Works standalone on any provider. When `poteto-mode` is active, it pairs natural
 
 ## Completion Criteria
 
+- Lead with 1 micro-trace line: `Merge curator: <N> worktrees, <N> overlaps resolved — verify <PASS|ISSUES>`.
 - Worktree inventory and overlap map produced.
 - Decision rationale recorded for every overlapping file/slice (kept, combined, or deferred).
 - Real post-merge verification executed (tests/build + `/cold-review` on overlaps, `/backend-verify` if backend changed).

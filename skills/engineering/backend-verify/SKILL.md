@@ -63,6 +63,7 @@ Works standalone on any provider. When `poteto-mode` is active, this directly fu
 
 ## Completion Criteria
 
+- Lead with 1 micro-trace line: `Backend: <PASS|ISSUES|BLOCKED> (<N> proven, <N> mocked, <N> unverified)`.
 - Readable proof matrix emitted (`references/backend-test-matrix.md`) covering every changed backend surface.
 - Every row carries an honest status (`PROVEN` | `MOCKED` | `UNVERIFIED`), exact command/evidence, and any proven bug ranked `P0 → P1 → P2`.
 - Explicit summary stating whether the backend change is **`PASS`** (zero `P0`/`P1`, critical paths `PROVEN`), **`ISSUES`** (bugs proven), or **`BLOCKED` / `UNVERIFIED`** (missing environment/proof).

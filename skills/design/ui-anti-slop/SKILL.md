@@ -4,7 +4,7 @@ description: Strip AI UI clutter, lock semantic tokens with Light/Dark parity, e
 license: MIT
 metadata:
   author: Bstack
-  version: "1.1.0"
+  version: "1.2.0"
 ---
 
 # UI Anti-Slop
@@ -19,6 +19,7 @@ metadata:
 3. **Radius Discipline**: No `rounded-full` / inflated bubble radii on cards, panels, or dialogs; reserve `rounded-full` for avatars, status dots, and compact pills/toggles (`<= 28px` height).
 4. **Light + Dark Parity**: Define every semantic token for **both** modes; never hardcode `#000000`/`#FFFFFF` (`bg-black`, `text-white`) on shared surfaces.
 5. **Hierarchy, Copy & Clean CSS**: 3-second scan order (`title -> primary action -> content`), clear heading scale, `tabular-nums` on metrics/tables, `60–75ch` prose cap, WCAG AA contrast in both themes (`4.5:1` body text, `3:1` large text & UI components), no emojis as UI icons, no cliché AI copy/fake names, and strip superseded CSS/`!important` left behind.
+6. **Bespoke Native-First Components (No Generic JS Widgets)**: Always craft your own clean, lightweight components styled with the project's semantic tokens instead of dropping in generic pre-built JavaScript UI kits or JS-driven styling/layout hacks. Prefer native HTML/CSS primitives (`<dialog>`, `<details>`, `popover`, CSS Grid/Flex, container queries, `:has()`, `:focus-visible`, CSS transitions) first; add JS only when real client state, async data, or keyboard edge cases genuinely require it.
 
 ## Workflow
 1. **Inspect** existing CSS variables, theme files, Tailwind config, and component primitives.
@@ -30,10 +31,11 @@ metadata:
 
 ## Constraints & Edge Cases
 - Never delete real product functionality, data, or documented brand identity.
-- Third-party UI library defaults: override only offending tokens/styles, do not rewrite the library.
+- Existing third-party UI libraries already in the repo: override only offending tokens/styles instead of rewriting the library, and avoid adding new generic JS component libraries when a custom HTML/CSS component solves the task cleanly.
 - Single-theme legacy app: map current colors to semantic tokens first, then add the complementary mode without breaking the existing one.
 
 ## Output & Gate
+- Micro-trace (when standalone): `UI anti-slop: <before>-><after>/10 — tokens/parity/HTML-CSS ok`.
 - **AI Slop Score**: `before -> after` (`0–10`, lower is cleaner).
 - **3-Second Scan**: `(1) Primary focus`, `(2) Primary action`, `(3) Clutter removed`.
 - **Changes Applied**: Tokens/Theme Parity, Noise/Line/Radius Diet, Typography/Copy/CSS Cleanup.

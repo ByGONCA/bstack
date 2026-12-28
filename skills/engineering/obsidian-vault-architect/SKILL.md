@@ -55,6 +55,7 @@ Follow `core/PRINCIPLES.md` and `core/QUALITY-STANDARDS.md`, plus:
 
 ## Completion Criteria
 
+- [ ] Lead with 1 micro-trace line: `Obsidian arch: <updated/created> (<N> notes, L0 ok, links verified)`.
 - [ ] Active scope (Global vs Project) and boundaries verified.
 - [ ] Minimal changes applied (Update Before Create respected).
 - [ ] Explicit routing valid (`Home.md` → `Navigation Map` → domain index → canonical note → supporting doc).

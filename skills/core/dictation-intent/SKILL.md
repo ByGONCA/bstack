@@ -16,7 +16,7 @@ Run **only** when the prompt shows probable dictation/speech-to-text errors (out
 1. **Infer from context first**: Map suspicious words to real terms in the active repo, recent conversation, or domain (e.g., `"actrizes"` → `worktrees`, `"Potato Mode"` → `poteto-mode`, `"skill país"` → `skill pai`, `"shares"` → `áreas`).
 2. **Proceed without stalling**: When intent is clear from context, execute the task directly. Do not lecture or rewrite the entire message back.
 3. **Confirm only on real risk**: If an ambiguous misheard term could change a **destructive, irreversible, or materially different** action (e.g., delete vs. create, target branch/file/env), ask **one** short clarification line stating your best guess.
-4. **Stay invisible**: Mention a decoded term briefly only when it prevents confusion (e.g., *"Interpretei `actrizes` como `worktrees`."*).
+4. **Stay invisible (1-line micro-trace only when decoded)**: Mention a decoded term briefly only when it prevents confusion (e.g., `Dictation: "actrizes" → worktrees`). On clean prompts, stay completely silent.
 
 ## Constraints
 - Never fabricate requirements absent from the prompt.

@@ -68,6 +68,7 @@ Works standalone on any provider. When `poteto-mode` is active:
 
 ## Completion Criteria
 
+- Lead with 1 micro-trace line: `Handoff: <emitted|resumed> (<lines> lines, drift=<ok|conflict>)`.
 - **Emit**: One self-contained packet containing goal, status, `inspected_paths`, `decisions_locked`, `artifacts_changed`, honest `verification`, `open_items`, `drift_risks`, and `next_action` — zero secrets, zero log dumps.
 - **Resume**: Volatile state verified, any mismatch reported clearly, and work resumed directly from `next_action`.
 

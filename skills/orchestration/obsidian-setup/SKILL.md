@@ -74,6 +74,7 @@ Run `obsidian-vault-auditor` (`audit-vault.mjs <vault> --summary`) and emit a co
 
 ## Completion Criteria
 
+- Lead with 1 micro-trace line: `Obsidian setup: <created|upgraded> (<N> files, audit: <brokenLinks> broken, <secretHits> secrets)`.
 - Existing state inspected read-only before asking questions.
 - User confirmed scope, touch policy, protected zones, and the exact dry-run file plan.
 - Only approved changes were written, and `audit-vault.mjs` passed with 0 broken links and 0 secret hits.

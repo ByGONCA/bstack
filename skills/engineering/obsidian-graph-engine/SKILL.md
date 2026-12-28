@@ -64,7 +64,7 @@ Follow Bstack `core/PRINCIPLES.md`, `core/QUALITY-STANDARDS.md`, and `obsidian-v
 
 ## Output
 
-Concise graph-change summary: entities checked, relationships added/updated/fixed, broken links remaining, important orphans flagged, duplicate entities found, and affected maps updated.
+Lead with 1 micro-trace line (`Obsidian graph: <nodes> nodes, <edges> edges — <updated/flagged>`), followed by a concise graph-change summary: entities checked, relationships added/updated/fixed, broken links remaining, important orphans flagged, duplicate entities found, and affected maps updated.
 
 ## References
 

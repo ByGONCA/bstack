@@ -41,6 +41,7 @@ For mixed pages (e.g., dashboard + onboarding modal), keep the shell in **Produc
 5. **Verify** rapid-click interruption, reduced-motion frame-0 legibility, and zero layout shift (if no browser is available, state static review only—never fabricate FPS claims).
 
 ## Output & Gate
+- Micro-trace (when standalone): `UI motion (<Product|Marketing>): fluidity <before>-><after>/10, reduced-motion ok`.
 - **Mode Selected** · **Motion Gate** · **Fluidity Score**: `before -> after` (`0–10`, higher is better).
 - **Decisions**: Added, refined, or removed (with 1-line reason).
 - **Checklist**: Compositor-only · shared tokens · faster exits · interruptible · simultaneity cap · `prefers-reduced-motion`.
