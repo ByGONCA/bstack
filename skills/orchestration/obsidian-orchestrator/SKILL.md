@@ -43,19 +43,7 @@ For simple single-domain tasks, route directly to **one** skill and skip orchest
 
 ## Shared Execution Context (Handoff Contract)
 
-Pass this compact packet between invoked skills so no skill rediscovers established facts:
-
-```yaml
-project_identity: <name>
-vault_path: <absolute-or-relative-path>
-scope: <global | project>
-task_objective: <1-sentence goal>
-files_already_inspected: [<exact paths>]
-canonical_documents: [<exact paths>]
-changes_performed: [<summary or none>]
-remaining_requirements: [<open items>]
-validation_status: <pending | passed | failed>
-```
+Use the canonical compact packet from sibling skill **`context-handoff`** (target ≤25 lines) between invoked skills so no skill rediscovers established facts. Add `vault_path` and `scope` (`global | project`) as context pointers.
 
 ## Conflict Resolution Order
 
@@ -70,6 +58,7 @@ If two skills disagree:
 ## Constraints
 
 - Never invoke every skill for every task.
+- Never force Bstack's default vault layout onto an existing Obsidian vault—follow `obsidian-vault-architect`'s **Adapt before inventing** rule and map onto the user's existing structure.
 - Never force downstream skills to re-read files already inspected and summarized in the handoff packet.
 - Never create unnecessary intermediate reports.
 - Never bypass authorization gates owned by specialized skills (deletes, bulk renames, cross-vault moves, plugin installs).

@@ -44,7 +44,7 @@ Follow Bstack source-repo standards (`core/PRINCIPLES.md`, `core/QUALITY-STANDAR
 1. **Select audit mode** — `quick` (links/nav/secrets), `structural`, `context-efficiency`, `graph`, `full`, or `post-change` (verify only affected files and links).
 2. **Inspect vault scope & rules** — Identify Global vs Project boundary, existing conventions, `Navigation Map`, and `Context Index`.
 3. **Execute checks** across relevant dimensions (read `references/audit-checklist.md` only when running a specific dimension or full audit).
-   - Run `node scripts/audit-vault.mjs <vault-path>` first for deterministic JSON counts (broken wikilinks ignoring code blocks, missing `Navigation Map`/`Context Index` paths, orphans, duplicates, malformed frontmatter, oversized notes, empty folders, `.canvas` JSON validity, and redacted secret hits).
+   - Run `node <this-skill-dir>/scripts/audit-vault.mjs <vault-path> --summary` first for compact JSON counts (or `--limit 20` when inspecting findings; omit flags only when the full list is needed). Checks broken wikilinks (ignoring code blocks), missing `Navigation Map`/`Context Index` paths, orphans, duplicates, malformed frontmatter, oversized notes, empty folders, `.canvas` JSON validity, and redacted secret hits.
    - Never print discovered secret values — report file path + line number only (redacted).
 4. **Classify findings** — Assign `Finding ID`, `Location`, `Evidence`, `Impact`, `Severity` (`Critical` / `High` / `Medium` / `Low` / `Informational`), and `Recommended correction`.
 5. **Apply safe fixes only if authorized** — Otherwise stay strictly read-only.

@@ -1,10 +1,20 @@
 #!/usr/bin/env node
 // Self-contained zero-dependency Obsidian vault auditor.
-// Usage: node audit-vault.mjs [vault-path]
+// Usage: node audit-vault.mjs [vault-path] [--summary] [--limit <n>]
 import fs from "node:fs";
 import path from "node:path";
 
-const vaultRoot = path.resolve(process.argv[2] || ".");
+const rawArgs = process.argv.slice(2);
+let vaultArg = ".";
+let summaryOnly = false;
+let limit = null;
+for (let i = 0; i < rawArgs.length; i++) {
+  const a = rawArgs[i];
+  if (a === "--summary") summaryOnly = true;
+  else if (a === "--limit" && i + 1 < rawArgs.length) limit = Math.max(0, Number.parseInt(rawArgs[++i], 10) || 0);
+  else if (!a.startsWith("-")) vaultArg = a;
+}
+const vaultRoot = path.resolve(vaultArg);
 if (!fs.existsSync(vaultRoot) || !fs.statSync(vaultRoot).isDirectory()) {
   console.error(`Vault directory does not exist or is not a directory: ${vaultRoot}`);
   process.exit(1);
@@ -163,21 +173,41 @@ for (const rel of canvasFiles) {
   }
 }
 
-const report = {
-  vaultRoot,
-  notesCount: mdFiles.length,
-  canvasCount: canvasFiles.length,
-  linksChecked,
-  brokenLinks,
-  missingNavPaths,
-  orphans,
-  duplicateBasenames,
-  malformedFrontmatter,
-  oversizedNotes,
-  emptyFolders: emptyDirs,
-  invalidCanvases,
-  secretHits,
-};
+const cap = (arr) => (limit === null ? arr : arr.slice(0, limit));
+const report = summaryOnly
+  ? {
+      vaultRoot,
+      notesCount: mdFiles.length,
+      canvasCount: canvasFiles.length,
+      linksChecked,
+      counts: {
+        brokenLinks: brokenLinks.length,
+        missingNavPaths: missingNavPaths.length,
+        orphans: orphans.length,
+        duplicateBasenames: duplicateBasenames.length,
+        malformedFrontmatter: malformedFrontmatter.length,
+        oversizedNotes: oversizedNotes.length,
+        emptyFolders: emptyDirs.length,
+        invalidCanvases: invalidCanvases.length,
+        secretHits: secretHits.length,
+      },
+    }
+  : {
+      vaultRoot,
+      notesCount: mdFiles.length,
+      canvasCount: canvasFiles.length,
+      linksChecked,
+      brokenLinks: cap(brokenLinks),
+      missingNavPaths: cap(missingNavPaths),
+      orphans: cap(orphans),
+      duplicateBasenames: cap(duplicateBasenames),
+      malformedFrontmatter: cap(malformedFrontmatter),
+      oversizedNotes: cap(oversizedNotes),
+      emptyFolders: cap(emptyDirs),
+      invalidCanvases: cap(invalidCanvases),
+      secretHits: cap(secretHits),
+      ...(limit !== null ? { truncatedToLimit: limit } : {}),
+    };
 
 console.log(JSON.stringify(report, null, 2));
 const hasCritical = secretHits.length > 0 || brokenLinks.length > 0 || invalidCanvases.length > 0 || malformedFrontmatter.length > 0;

@@ -21,6 +21,7 @@ Act like `/poteto-mode`'s thin hub, tailored to Bstack: keep **only** this compa
 4. **Script before LLM & filter outputs**: Run deterministic checks as scripts, filter command/test output to failures + summary by default (keep raw only when debugging), and keep bulky data on disk instead of pasting it into context.
 5. **Respect `dictation-intent` silently**: Only invoke it when a prompt contains probable voice-dictation/Wispr Flow errors; ignore on clean prompts.
 6. **Subagents buy context & quality, not fewer total tokens**: Spawn smaller/cheaper workers (`light`) only for bounded, verifiable work to keep the main thread clean; keep judgment, architecture, and final review on the main/strong model.
+7. **Non-blocking update hint (0 always-loaded tokens)**: When `/bstack-mode` is invoked directly (at most once per session, if CLI/network are available), run `npx skills check` briefly; if an update exists, append 1 line (`Update available — run npx skills update -g`). Never auto-update, never stall, and skip silently when offline or unavailable.
 
 ## Lazy Routing Table (Open Only What Matches)
 

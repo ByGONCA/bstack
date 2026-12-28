@@ -15,5 +15,7 @@ jobs:
           node-version: "22"
       - name: Validate repository and context budget
         run: node scripts/validate/validate.mjs
+      - name: Verify generated Skill Registry is in sync
+        run: node scripts/sync/gen-registry.mjs --check
       - name: Run automated tests
         run: node --test "scripts/tests/*.test.mjs"

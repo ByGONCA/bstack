@@ -3,6 +3,28 @@
 All notable changes to Bstack are documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased] - 2026-12-28
+
+### Added
+- **10 new global skills** bringing Bstack to **22 native skills** (`core` 2, `engineering` 7, `design` 4, `orchestration` 9):
+  - `core/`: `bstack-mode` (`/bstack-mode` thin lazy-loading router), `dictation-intent` (conditional voice-dictation/Wispr Flow decoder)
+  - `engineering/`: `backend-verify` (`/backend-verify` 6-dimension proof matrix)
+  - `orchestration/`: `subagent-designer`, `workflow-architect`, `context-handoff`, `model-routing`, `cold-review` (`/cold-review`), `worktree-merge-curator` (`/merge-worktrees`), `ship-guard` (`/ship-guard` `quick`/`full`)
+- Planned evaluation suites for all 10 new skills under `evaluations/test-cases/`.
+- Context budget & local reference checks in `scripts/validate/validate.mjs` (`alwaysLoadedEstTokens` ceiling, `>400` char description warning, `>300`/`>500` line limits, `references/`/`scripts/` existence check).
+- Opt-in `--explicit-only` flag in `scripts/install/install.mjs` injecting `disable-model-invocation: true` **only** in installed copies for supporting adapters (`claude-code`, `cursor`), keeping canonical `SKILL.md` files provider-agnostic and `bstack-mode`/`dictation-intent` auto-invocable.
+- Deterministic Skill Registry generator `scripts/sync/gen-registry.mjs` (with `--check` drift gate in CI).
+- GitHub Actions workflow `.github/workflows/ci.yml` running validator, registry check, and `node:test`.
+- `--summary` and `--limit <n>` output capping flags in `audit-vault.mjs` and `graph-report.mjs`.
+
+### Fixed
+- **A1:** `scripts/install/install.mjs` now rejects symlinks on `destRoot` and **every** intermediate directory segment down to `destFile` in copy mode.
+- **A2:** `scripts/install/install.mjs` safely removes orphaned files and orphaned skills during `--sync` only when destination hashes still match baseline (preserving locally edited files as conflicts).
+- **A3:** `scripts/validate/validate.mjs` enforces the `alwaysLoadedEstTokens` ceiling, counts `description` even when `name` is missing, ignores fenced code blocks when checking local refs, and fixes trailing-newline line counts.
+- **A4:** `scripts/lib/yaml-lite.mjs` rejects trailing unconsumed YAML lines, unsupported flow collections/anchors/aliases/tags, and unsupported block scalar indicators.
+- Tightened `description` across all 22 skills to `<=400` chars (`alwaysLoaded~=1819tok`, 0 validator warnings).
+- Fixed stale skill counts in `README.md`, `skills/README.md`, `brain/Home.md`, and `obsidian-orchestrator/SKILL.md`.
+
 ## [0.4.0] - 2026-12-27
 
 ### Improved

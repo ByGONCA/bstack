@@ -42,15 +42,16 @@ Follow `core/PRINCIPLES.md` and `core/QUALITY-STANDARDS.md`, plus:
 
 ## Authorization Gates
 
+- **Adapt before inventing (Existing Vaults):** If a vault already exists with its own structure (e.g., PARA, Zettelkasten, Johnny.Decimal, flat notes, custom root/MOCs, or custom frontmatter), **follow the user's existing conventions** instead of imposing Bstack's default tree. Inspect top-level folders and a sample of notes first, then map Bstack concepts (root index, domain notes, durable memory) onto what is already there. Apply Bstack's default blueprints **only** for brand-new/empty vaults or after explicit owner approval to restructure.
 - **Allowed by default:** Inspect, diagnose, validate, update existing notes/metadata/links/indexes, create 1–3 justified canonical notes.
 - **Require explicit approval:** Deleting notes, bulk renaming/restructuring, moving knowledge across Project↔Global vaults, replacing an established architecture/schema, installing plugins or changing sync settings.
 - **Reversibility:** Before major restructuring, map affected links and confirm a recovery path (Git/backup).
 
 ## References (Load Only When Needed)
 
-- `references/vault-blueprints.md` — Global/Project default trees, `Project Context`, `AI Instructions`, `Navigation Map`, `Context Index`, explicit destination tables, domain index templates.
-- `references/context-and-graph-architecture.md` — `L0–L3` retrieval recipes, token-efficiency rules, Hybrid Graphify typed edges, reverse-impact lookup.
-- `references/obsidian-design-and-safety.md` — YAML metadata/naming rules, native-first design system, isolation rules, autonomy matrix, security checklist.
+- **Initializing or restructuring folders/maps** → read `references/vault-blueprints.md` (Global/Project default trees, `Project Context`, `AI Instructions`, `Navigation Map`, `Context Index`, destination tables). **Fallback:** if an existing vault uses `Home.md` as its root instead of `00 - System/Project Context.md`, treat `Home.md` as L0 and preserve its convention.
+- **Designing `L0–L3` retrieval or typed edges** → read `references/context-and-graph-architecture.md` (retrieval recipes, token-efficiency rules, Hybrid Graphify typed edges, reverse-impact lookup).
+- **Defining metadata, naming, safety, or autonomy rules** → read `references/obsidian-design-and-safety.md` (YAML rules, native-first design system, isolation, autonomy matrix, security checklist).
 
 ## Completion Criteria
 

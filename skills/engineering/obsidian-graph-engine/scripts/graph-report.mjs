@@ -1,10 +1,20 @@
 #!/usr/bin/env node
 // Self-contained zero-dependency Obsidian graph & dependency analyzer.
-// Usage: node graph-report.mjs [vault-path]
+// Usage: node graph-report.mjs [vault-path] [--summary] [--limit <n>]
 import fs from "node:fs";
 import path from "node:path";
 
-const vaultRoot = path.resolve(process.argv[2] || ".");
+const rawArgs = process.argv.slice(2);
+let vaultArg = ".";
+let summaryOnly = false;
+let limit = null;
+for (let i = 0; i < rawArgs.length; i++) {
+  const a = rawArgs[i];
+  if (a === "--summary") summaryOnly = true;
+  else if (a === "--limit" && i + 1 < rawArgs.length) limit = Math.max(0, Number.parseInt(rawArgs[++i], 10) || 0);
+  else if (!a.startsWith("-")) vaultArg = a;
+}
+const vaultRoot = path.resolve(vaultArg);
 if (!fs.existsSync(vaultRoot) || !fs.statSync(vaultRoot).isDirectory()) {
   console.error(`Vault directory does not exist or is not a directory: ${vaultRoot}`);
   process.exit(1);
@@ -118,13 +128,30 @@ const degreeList = mdFiles
 const orphans = mdFiles.filter((f) => inbound.get(f).size === 0 && path.posix.basename(f).toLowerCase() !== "home.md");
 const deadEnds = mdFiles.filter((f) => outbound.get(f).size === 0);
 
-console.log(JSON.stringify({
-  vaultRoot,
-  nodeCount: mdFiles.length,
-  edgeCount,
-  topHubs: degreeList.slice(0, 10),
-  orphans,
-  deadEnds,
-  typedRelations,
-  reverseDependencies,
-}, null, 2));
+const cap = (arr) => (limit === null ? arr : arr.slice(0, limit));
+const output = summaryOnly
+  ? {
+      vaultRoot,
+      nodeCount: mdFiles.length,
+      edgeCount,
+      counts: {
+        orphans: orphans.length,
+        deadEnds: deadEnds.length,
+        typedRelationSources: Object.keys(typedRelations).length,
+        reverseDependencyTargets: Object.keys(reverseDependencies).length,
+      },
+      topHubs: degreeList.slice(0, limit === null ? 5 : limit),
+    }
+  : {
+      vaultRoot,
+      nodeCount: mdFiles.length,
+      edgeCount,
+      topHubs: degreeList.slice(0, limit === null ? 10 : limit),
+      orphans: cap(orphans),
+      deadEnds: cap(deadEnds),
+      typedRelations,
+      reverseDependencies,
+      ...(limit !== null ? { truncatedToLimit: limit } : {}),
+    };
+
+console.log(JSON.stringify(output, null, 2));

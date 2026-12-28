@@ -50,6 +50,17 @@ Install into the current repository's project-level skill path:
 node scripts/install/install.mjs --platform antigravity --scope project --project-root C:\path\to\repo
 ```
 
+### Optional `--explicit-only` Mode (Lower Startup Context)
+
+To keep startup metadata minimal on platforms that support `disable-model-invocation` (`cursor`, `claude-code`), pass `--explicit-only` in copy mode. This injects `disable-model-invocation: true` **only** into installed copies (canonical `skills/` stays provider-agnostic) while keeping `bstack-mode` and `dictation-intent` auto-invocable:
+
+```powershell
+node scripts/install/install.mjs --platform cursor --explicit-only
+node scripts/install/install.mjs --platform claude-code --explicit-only
+```
+
+Platforms that do not declare `disable-model-invocation` support leave installed `SKILL.md` files unmodified and record a note in the report.
+
 ### Optional Symlink Mode
 
 Copy is the default and safest mode. Symlinks are optional and opt-in:
