@@ -7,7 +7,7 @@ metadata:
   version: "1.0.0"
 ---
 
-# Codebase Research
+# Codebase Research (`/repo-audit`)
 
 ## Mission
 

@@ -8,7 +8,7 @@ status: active
 # Core
 
 - **Directory**: `skills/core/`
-- **Status**: Active (**3 implemented skills**)
+- **Status**: Active (**4 implemented skills**)
 
 ## Purpose
 Shared capabilities and future system-level orchestration.

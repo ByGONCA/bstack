@@ -8,7 +8,7 @@ status: active
 # Engineering
 
 - **Directory**: `skills/engineering/`
-- **Status**: Active (**10 implemented skills**)
+- **Status**: Active (**14 implemented skills**)
 
 ## Purpose
 Software architecture, debugging, implementation, testing, performance, and reliability.

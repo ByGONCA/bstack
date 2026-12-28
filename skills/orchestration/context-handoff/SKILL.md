@@ -7,7 +7,7 @@ metadata:
   version: "1.1.0"
 ---
 
-# Context Handoff
+# Context Handoff (`/handoff`)
 
 ## Mission
 

@@ -8,7 +8,7 @@ status: active
 # Security
 
 - **Directory**: `skills/security/`
-- **Status**: Active (**1 implemented skill**)
+- **Status**: Active (**2 implemented skills**)
 
 ## Purpose
 Security reviews, threat analysis, secure coding, secrets management, and vulnerability assessment.

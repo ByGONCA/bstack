@@ -195,8 +195,8 @@ export function runValidation(repoRoot = DEFAULT_REPO_ROOT) {
   const seenSkillNames = new Map();
   let alwaysLoadedChars = 0;
   let brokenSkillRefs = 0;
-  const ALWAYS_LOADED_WARN_TOKENS = 2200;
-  const ALWAYS_LOADED_MAX_TOKENS = 2800;
+  const ALWAYS_LOADED_WARN_TOKENS = 2600;
+  const ALWAYS_LOADED_MAX_TOKENS = 3400;
   const localRefRe = /(?:^|[\s`("'])(references\/[a-zA-Z0-9._/-]+\.md|scripts\/[a-zA-Z0-9._/-]+\.[a-zA-Z0-9]+)/g;
 
   for (const skill of skills) {

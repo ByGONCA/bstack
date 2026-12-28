@@ -7,7 +7,7 @@ metadata:
   version: "1.2.0"
 ---
 
-# Obsidian Knowledge Extractor
+# Obsidian Knowledge Extractor (`/mistakes` submode)
 
 ## Mission
 

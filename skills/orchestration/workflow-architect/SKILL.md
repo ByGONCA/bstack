@@ -7,7 +7,7 @@ metadata:
   version: "1.1.0"
 ---
 
-# Workflow Architect
+# Workflow Architect (`/parallel`)
 
 ## Mission
 

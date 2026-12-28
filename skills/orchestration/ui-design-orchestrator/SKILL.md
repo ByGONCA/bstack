@@ -7,7 +7,7 @@ metadata:
   version: "1.2.0"
 ---
 
-# UI Design Orchestrator
+# UI Design Orchestrator (`/ui`)
 
 ## Fixed Pipeline Order
 1. **`responsive-layout-architect`** — Matrix, container-query sidebar sync, wiring, and structural overflow. *Exit: Wiring Gate + matrix drafted.*

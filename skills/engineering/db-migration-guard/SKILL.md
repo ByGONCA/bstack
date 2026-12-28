@@ -7,7 +7,7 @@ metadata:
   version: "1.0.0"
 ---
 
-# DB Migration Guard
+# DB Migration Guard (`/migrate`)
 
 ## Mission
 

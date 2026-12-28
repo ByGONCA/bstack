@@ -8,7 +8,7 @@ status: active
 # Product
 
 - **Directory**: `skills/product/`
-- **Status**: Active (**2 implemented skills**)
+- **Status**: Active (**3 implemented skills**)
 
 ## Purpose
 Product strategy, requirements, prioritization, user experience, and product validation.

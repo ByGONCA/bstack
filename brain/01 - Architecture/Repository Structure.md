@@ -17,9 +17,9 @@ bstack/
 ├── CHANGELOG.md               # Keep a Changelog + SemVer history
 ├── LICENSE                    # MIT License
 ├── core/                      # Shared standards (principles, routing, quality, arch)
-├── skills/                    # Canonical source tree (6 active categories, 30 native skills)
+├── skills/                    # Canonical source tree (6 active categories, 38 native skills)
 ├── templates/                 # SKILL, README, and EVALUATION templates
-├── evaluations/               # Planned eval suites (30/30 skills) + datasets/baselines/results
+├── evaluations/               # Planned eval suites (38/38 skills) + datasets/baselines/results
 ├── adapters/                  # Isolated manifests for Cursor, Claude Code, Codex, Antigravity
 ├── scripts/                   # Zero-dependency Node.js (.mjs) tooling & node:test suite
 │   ├── lib/                   # Shared helpers (fs-utils, yaml-lite, frontmatter, config)

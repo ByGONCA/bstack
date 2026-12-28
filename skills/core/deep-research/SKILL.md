@@ -7,7 +7,7 @@ metadata:
   version: "1.0.0"
 ---
 
-# Deep Research
+# Deep Research (`/research`)
 
 ## Mission
 

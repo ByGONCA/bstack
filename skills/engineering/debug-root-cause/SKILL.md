@@ -7,7 +7,7 @@ metadata:
   version: "1.0.0"
 ---
 
-# Debug Root Cause
+# Debug Root Cause (`/debug`)
 
 ## Mission
 

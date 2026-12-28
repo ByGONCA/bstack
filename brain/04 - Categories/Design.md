@@ -8,7 +8,7 @@ status: active
 # Design
 
 - **Directory**: `skills/design/`
-- **Status**: Active (**4 implemented skills**)
+- **Status**: Active (**5 implemented skills**)
 
 ## Purpose
 UI/UX, visual consistency, design systems, accessibility, and interface evaluation.

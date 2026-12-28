@@ -6,6 +6,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Sem
 ## [Unreleased] - 2026-12-28
 
 ### Added
+- **DX Scripts + Slash Commands + 8 New Skills (38 native skills total, `bstack-mode` `v2.0.0`)**:
+  - **Phase 1 (DX):** added `scripts/doctor/doctor.mjs` (`--fix-explicit-only`, `--json`, cross-host drift & token checks) and `scripts/scaffold/new-skill.mjs` (+ `scripts/tests/doctor-scaffold.test.mjs`).
+  - **Phase 2 (Slash commands, 0 new tokens):** added `/handoff`, `/debug`, `/migrate`, `/ui`, `/research`, `/repo-audit`, `/ideas`, `/mistakes`, and `/parallel` to existing skills and `bstack-mode`.
+  - **Phase 3 (Quick Wins):** `design/a11y-audit` (`/a11y`), `engineering/test-guard` (`/test-guard`), `security/deps-and-permissions-guard` (`/deps-guard`, `scripts/scan-deps.mjs` + `scripts/tests/scan-deps.test.mjs`).
+  - **Phase 4 (Big Bets & Wildcards):** `engineering/api-contract-architect`, `engineering/release-and-ci-guard` (`/release`), `engineering/perf-budget-auditor` (`/perf`), `product/feedback-to-roadmap`, `core/skill-doctor` (`/skill-eval`).
+  - **`bstack-mode v2.0.0`** lazily routes to **all 38 skills** and slash commands while keeping `--explicit-only` startup tiny (`~241 tok`).
 - **10 new global skills** bringing Bstack to **22 native skills** (`core` 2, `engineering` 7, `design` 4, `orchestration` 9):
   - `core/`: `bstack-mode` (`/bstack-mode` thin lazy-loading router), `dictation-intent` (conditional voice-dictation/Wispr Flow decoder)
   - `engineering/`: `backend-verify` (`/backend-verify` 6-dimension proof matrix)
