@@ -10,7 +10,7 @@ updated: 2026-12-28
 Welcome to the Obsidian Vault and long-term architectural memory of **Bstack**, a public, open-source, multi-platform AI skills ecosystem built on the open Agent Skills specification (`https://github.com/ByGONCA/bstack`).
 
 > [!IMPORTANT] Current Phase: Active Skills (`0.4.0`)
-> Foundation is complete and **38 native skills** are implemented across all 6 categories — `core/` (4), `engineering/` (14), `design/` (5), `orchestration/` (10), `security/` (2), and `product/` (3) — routed lazily through `/bstack-mode` (`~234 tok` in `--explicit-only` mode). Status labels below distinguish **Implemented**, **Partially Verified**, **Planned**, and **Unverified** items.
+> Foundation is complete and **39 native skills** are implemented across all 6 categories — `core/` (4), `engineering/` (15), `design/` (5), `orchestration/` (10), `security/` (2), and `product/` (3) — routed lazily through `/bstack-mode` (`~241 tok` in `--explicit-only` mode). Status labels below distinguish **Implemented**, **Partially Verified**, **Planned**, and **Unverified** items.
 
 ## Mission
 
@@ -23,7 +23,7 @@ Give the owner a single, platform-independent, versioned source of truth for reu
 | Phase | **Implemented** | Active Skills (`0.4.0`) |
 | Canonical Skill Format | **Implemented** | Agent Skills spec (`SKILL.md` + hardened YAML subset parser) |
 | Official Categories | **Implemented** | 6 (`core`, `engineering`, `orchestration`, `design`, `security`, `product`) |
-| Native Functional Skills | **Implemented** | 38 across all 6 categories: `core/` (4), `engineering/` (14), `design/` (5), `orchestration/` (10), `security/` (2), `product/` (3) (see [[Skill Registry]]) |
+| Native Functional Skills | **Implemented** | 39 across all 6 categories: `core/` (4), `engineering/` (15), `design/` (5), `orchestration/` (10), `security/` (2), `product/` (3) (see [[Skill Registry]]) |
 | Install / Sync / Validate Scripts | **Implemented** | Zero-dependency Node.js (`.mjs`), tested via `node:test` |
 | Platform Discovery | **Partially Verified** | Antigravity live catalog verified; Codex format verified via `.system/`; Cursor & Claude Code unverified in-app |
 | External Skills Registry | **Implemented (read-only)** | 18 observed Poteto/pstack skills documented separately |

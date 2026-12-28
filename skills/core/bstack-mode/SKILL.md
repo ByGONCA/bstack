@@ -1,6 +1,6 @@
 ---
 name: bstack-mode
-description: Thin lazy-loading router (/bstack-mode) for all 38 Bstack skills and slash commands. Opens 0, 1, or the minimal subset on demand to keep context tiny. Use on /bstack-mode.
+description: Thin lazy-loading router (/bstack-mode) for all 39 Bstack skills and slash commands. Opens 0, 1, or the minimal subset on demand to keep context tiny. Use on /bstack-mode.
 license: MIT
 metadata:
   author: Bstack
@@ -11,7 +11,7 @@ metadata:
 
 ## Mission
 
-Keep **only** this compact router in mind, then open **0, 1, or the smallest ordered subset** of Bstack's 38 skills on demand. In `--explicit-only` installs (`~234 tok` startup), `/bstack-mode` acts as the single hub that lazily reads any skill's `SKILL.md` whenever it helps the task—never pre-load unrelated skills.
+Keep **only** this compact router in mind, then open **0, 1, or the smallest ordered subset** of Bstack's 39 skills on demand. In `--explicit-only` installs (`~241 tok` startup), `/bstack-mode` acts as the single hub that lazily reads any skill's `SKILL.md` whenever it helps the task—never pre-load unrelated skills.
 
 ## Token & Context Budget Rules
 
@@ -25,7 +25,7 @@ Keep **only** this compact router in mind, then open **0, 1, or the smallest ord
 8. **Active Obsidian memory loop**: When a workspace has an Obsidian vault (e.g. `brain/`), run fast L0–L1 recall (`engineering/obsidian-context-engineering`, `<=3` reads including active `Mistakes & Anti-Patterns.md` entries) before non-trivial changes, and proactively capture standing rules, decisions, or reusable corrected mistakes (`engineering/obsidian-knowledge-extractor`).
 9. **Compact 1-line micro-traces (~10 tokens)**: Whenever a skill performs a real action, emit 1 short status line (`Obsidian: ...`, `Subagent: ...`, `UI pipeline: ...`, `Research: ...`, `Security: ...`, `Perf: ...`, etc.). Skip on trivial turns.
 
-## Lazy Routing Table (All 38 Skills & Slash Commands)
+## Lazy Routing Table (All 39 Skills & Slash Commands)
 
 | User Intent / Slash Command | Open Only | Do NOT Open |
 |---|---|---|
@@ -46,6 +46,7 @@ Keep **only** this compact router in mind, then open **0, 1, or the smallest ord
 | Typed API/IPC/event contracts | `engineering/api-contract-architect` | Live API checks |
 | Zero-downtime DB migration review (`/migrate`) | `engineering/db-migration-guard` | Live API tests |
 | Prove backend/API/DB works for real (`/backend-verify`) | `engineering/backend-verify` | UI pipeline |
+| Agent-operable CLI & output invariant loop (`/cli-harness`) | `engineering/agent-cli-harness` | HTTP/DB API checks (`backend-verify`) |
 | Audit/write behavioral tests (`/test-guard`) | `engineering/test-guard` | Live API tests |
 | Tricky bug, flake, or slow path (`/debug`) | `engineering/debug-root-cause` | Speculative refactors |
 | Measure bundle, startup, RAM, FPS, queries (`/perf`) | `engineering/perf-budget-auditor` | Static CSS polish |

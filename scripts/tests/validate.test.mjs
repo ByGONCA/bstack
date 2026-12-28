@@ -12,7 +12,7 @@ test("real Bstack repository passes full validation with zero errors", () => {
   assert.equal(result.ok, true, `Expected pass, got errors: ${result.errors.join("; ")}`);
   assert.equal(result.stats.categories, 6);
   assert.equal(result.stats.platforms, 4);
-  assert.equal(result.stats.nativeSkills, 38);
+  assert.equal(result.stats.nativeSkills, 39);
   assert.equal(result.stats.brokenObsidianLinks, 0);
 });
 
@@ -70,7 +70,8 @@ test("validator catches broken local reference links and ignores code-block exam
 
 test("gen-registry renders all native skills instead of 0", () => {
   const md = renderRegistry(DEFAULT_REPO_ROOT);
-  assert.match(md, /## Native Skills \(38\)/);
+  assert.match(md, /## Native Skills \(39\)/);
+  assert.match(md, /`agent-cli-harness`/);
   assert.match(md, /`a11y-audit`/);
   assert.match(md, /`api-contract-architect`/);
   assert.match(md, /`deps-and-permissions-guard`/);

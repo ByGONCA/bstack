@@ -6,6 +6,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Sem
 ## [Unreleased] - 2026-12-28
 
 ### Added
+- **`engineering/agent-cli-harness` (`/cli-harness`)** — 39th native Bstack skill: non-interactive agent-operable CLIs (`run`/`inspect`/`verify`, `--json`, `--summary`, `--dry-run`, isolated `--out`) + real artifact invariant checklists (video/audio/frames/captions, PDFs, exports) and golden-sample dogfood loop.
 - **DX Scripts + Slash Commands + 8 New Skills (38 native skills total, `bstack-mode` `v2.0.0`)**:
   - **Phase 1 (DX):** added `scripts/doctor/doctor.mjs` (`--fix-explicit-only`, `--json`, cross-host drift & token checks) and `scripts/scaffold/new-skill.mjs` (+ `scripts/tests/doctor-scaffold.test.mjs`).
   - **Phase 2 (Slash commands, 0 new tokens):** added `/handoff`, `/debug`, `/migrate`, `/ui`, `/research`, `/repo-audit`, `/ideas`, `/mistakes`, and `/parallel` to existing skills and `bstack-mode`.

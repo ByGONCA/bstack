@@ -27,7 +27,7 @@ Bstack provides:
 
 Implemented:
 - Repository structure, core docs, templates, config, adapters, install/sync/validate/gen-registry scripts, CI (Linux + Windows), automated `node:test` suites, external skills registry, and this Obsidian Vault.
-- **38 native skills** across all 6 categories — `core/` (4), `engineering/` (14), `design/` (5), `orchestration/` (10), `security/` (2), and `product/` (3) — with planned evaluation suites for all 38 skills.
+- **39 native skills** across all 6 categories — `core/` (4), `engineering/` (15), `design/` (5), `orchestration/` (10), `security/` (2), and `product/` (3) — with planned evaluation suites for all 39 skills.
 
 Not implemented yet (see [[Roadmap]]):
 - Automated LLM skill evaluation runner (Phase 6).
