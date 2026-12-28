@@ -21,7 +21,9 @@ Spawning a subagent **increases total raw tokens** (cold prompt + tool schemas +
 3. **Wall-clock parallelism** (2–4 independent lanes running concurrently).
 
 **Subagent ROI Gate (Check Before Spawning):**
-- **<=3 files or <150 lines or 1–2 quick edits** → run **direct** on the parent model (do **not** spawn).
+- **<=3 files or <150 lines or tightly coupled edits** → run **direct** on the parent model (do **not** spawn).
+- **Broad context gathering / multi-file research (`>=4` files)** → **proactively offload** to 1–3 `light`/`standard` `research` workers returning a `<=25`-line Context Packet (`file:line` pointers, facts, constraints) so the `heavy` parent stays clean and saves quota.
+- **Direct surgical context vs. blind review**: Feed focused research/execution workers a compact direct Context Packet (`file:line` + goal + 2–3 constraints) to skip discovery churn; keep `/cold-review` workers strictly zero-chat-history.
 - **Deterministic transform, count, lint, or scan** → run a **script** (zero LLM cost, zero variance).
 
 ## Responsibility Split (4 Neutral Tiers)

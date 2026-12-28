@@ -52,7 +52,9 @@ Make subagents succeed **on the first run** without hallucinating, bloating cont
 ### Mode 2: Brief (Standalone Delegation Brief)
 1. **Pass the ROI check first**: If `<=3` files / trivial edit, keep it in the parent thread (no spawn).
 2. **Lead with Goal + Done Predicate**: 1–2 sentences stating the exact observable end state.
-3. **Point, don't paste**: Give file paths, line ranges, symbols, or commit SHAs (never paste `>40` lines of source code).
+3. **Pass a Surgical Context Packet (Point, don't paste)**:
+   - **Focused Researcher / Bounded Implementer**: Give a compact (~10-line) direct Context Packet—exact `file:line` pointers, symbol names/SHAs, and 2–3 non-negotiable constraints (never paste `>40` lines of source or full chat logs). This eliminates 60–80% of wasted discovery reads while keeping worker accuracy high.
+   - **Blind Reviewer (`/cold-review`)**: Never pass parent chat reasoning or justifications—pass only the target diff/paths and neutral acceptance criteria so review stays unbiased.
 4. **Lock Write Scope & Workspace Mode**: Name exact writable paths (or `none (read-only)`), forbidden paths, and use isolated workspaces (`share`/`branch`) whenever 2+ writers run concurrently.
 5. **Set a Read Budget & Stop Rule**: Tell the worker what directories to stay inside and to stop and return `BLOCKED` if an unexpected prerequisite or shared-file conflict appears.
 6. **Require Real Verification & 1-Line Dispatch Trace**: Name the exact command(s) to run, forbid claiming `PASS` without executing them, and when dispatching a worker, surface 1 compact trace line (`Subagent: <role> (<model/tier>, <read-only|isolated>) — <scope>`).
