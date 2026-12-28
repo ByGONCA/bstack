@@ -33,3 +33,23 @@
 3. Inspect the actual output (sampled frames/audio/rows/errors) for subtle quality bugs automation missed.
 4. Fix the **root cause** in backend code.
 5. Re-run steps 1–3 on the **exact same fixture** and confirm defects are gone (`before -> after`).
+
+## 4. Isolated Multimodal Clip / Media Inspection Contract
+
+Use when inspecting **batches of generated videos/clips or heavy image sets** so frames never pile up across coding turns and reviewers stay unbiased ("fresh eyes").
+
+- **Scope per worker**: 1 clip (or small image batch) + its CLI metadata/transcript JSON only. No code history, no claim of what changed.
+- **Sampling strategy**: Start at low FPS (`0.5–1 fps`) plus audio/transcript. Only raise FPS on a short flagged window (e.g., 3–5s around a cut or desync).
+- **Follow-up cap**: At most **1 targeted follow-up pass** on flagged clips/timestamps only—never re-watch `OK` clips.
+- **Compact return format (`<=20` lines)**:
+
+```yaml
+clip: <path or id>
+verdict: <OK | ISSUES | BROKEN>
+timestamps: <start-end checked, duration>
+cuts_and_hook: <start/end natural? hook strong? early/late cut?>
+sync_and_visuals: <audio/caption sync, framing, black/frozen frames, clipping>
+defects: [<timestamp | P0/P1/P2 | concrete failure>]
+unexpected_issues: [<anything outside the checklist worth checking, or "none">]
+pipeline_hint: <1-line suspected prompt/algorithm/CLI fix, or "none">
+```

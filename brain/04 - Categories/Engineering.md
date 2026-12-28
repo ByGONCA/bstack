@@ -8,7 +8,7 @@ status: active
 # Engineering
 
 - **Directory**: `skills/engineering/`
-- **Status**: Active (**15 implemented skills**)
+- **Status**: Active (**16 implemented skills**)
 
 ## Purpose
 Software architecture, debugging, implementation, testing, performance, and reliability.
@@ -46,5 +46,6 @@ Software architecture, debugging, implementation, testing, performance, and reli
 - `db-migration-guard` — Zero-downtime database migration review catching table locks, unsafe drops/renames, backfill hazards, missing indexes, RLS gaps, and rollback traps.
 - `debug-root-cause` — Hypothesis-driven root-cause debugging and performance investigation with deterministic reproduction, invariant tracing, and before/after proof.
 - `codebase-research` — Deep repository exploration, hidden bug-hunting, contract drift detection, and code-anchored opportunity mapping using parallel read-only specialist lenses.
+- `lint-quality-gates` — Non-overlapping lint quality gates (ESLint/Biome), agent-readable custom rules (`max-lines`, `no-direct-console`, import boundaries), warning burndown, and safe file-size refactoring for TypeScript, Next.js, TSX, and Expo apps.
 
 Track all native skills in [[Skill Registry]].

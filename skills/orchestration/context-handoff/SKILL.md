@@ -4,7 +4,7 @@ description: Compress work into compact handoff packets (<=25 lines) across sess
 license: MIT
 metadata:
   author: Bstack
-  version: "1.1.0"
+  version: "1.2.0"
 ---
 
 # Context Handoff (`/handoff`)
@@ -48,7 +48,7 @@ Load only the reference file for the active mode.
 
 ### Mode 2: Resume & Multi-Worker Synthesis (Validate Before Acting)
 1. Read `references/resume-protocol.md`.
-2. **Trust pointers, verify drift**: Check only volatile state that could have changed since the packet was written (e.g., `git status`, active branch/HEAD, or whether referenced files still exist). Do **not** re-read every already-inspected file blindly.
+2. **Trust pointers, verify drift**: Check volatile state that could have changed since the packet was written (e.g., `git status`, active branch/HEAD, live resources, or whether referenced files still exist). Treat every handoff as **context, not proof that a check still passes**—re-run stale verification claims before building on them. Do **not** re-read every already-inspected file blindly.
 3. **Reconcile multi-worker conflicts directly**: When merging packets from 2–4 parallel subagents, if two workers disagree on a fact, root cause, or file state, verify directly at `file:line` on the parent model—never average or guess.
 4. **Surface contradictions immediately**: If current repo state contradicts `decisions_locked` or `artifacts_changed`, stop and report the mismatch before editing.
 5. **Execute `next_action`** cleanly from the verified baseline.
@@ -69,7 +69,7 @@ Works standalone on any provider. When `poteto-mode` is active:
 ## Completion Criteria
 
 - Lead with 1 micro-trace line: `Handoff: <emitted|resumed> (<lines> lines, drift=<ok|conflict>)`.
-- **Emit**: One self-contained packet containing goal, status, `inspected_paths`, `decisions_locked`, `artifacts_changed`, honest `verification`, `open_items`, `drift_risks`, and `next_action` — zero secrets, zero log dumps.
+- **Emit**: One self-contained packet containing goal, status, `inspected_paths`, `decisions_locked`, `artifacts_changed`, honest `verification`, `open_items`, `drift_risks`, `resources` (when any owned process/port/temp DB exists), and `next_action` — zero secrets, zero log dumps.
 - **Resume**: Volatile state verified, any mismatch reported clearly, and work resumed directly from `next_action`.
 
 ## References

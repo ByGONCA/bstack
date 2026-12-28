@@ -14,6 +14,7 @@ artifacts_changed: [<exact paths created/edited, or "none">]
 verification: <exact command(s) + result, or "not run">
 open_items: [<remaining work, proven issues, or blockers>]
 drift_risks: [<volatile state that may change before resume, or "none">]
+resources: [<owned processes, ports, temp dirs/DBs, cleanup still needed, or "none">]
 next_action: <single concrete first move for the receiver>
 ```
 
@@ -31,4 +32,6 @@ dirty_state: <clean | uncommitted changes listed briefly>
 - [ ] Can the receiver act on `next_action` without asking what happened previously?
 - [ ] Are all verification claims backed by checks actually executed?
 - [ ] Did you strip pasted code blocks, raw logs, and secrets?
+- [ ] Are owned processes, ports, or disposable resources recorded (or `"none"`)?
+- [ ] Does the packet stay context, not a claim that unrun checks still pass?
 - [ ] Are settled decisions clearly separated from open questions/inferences?

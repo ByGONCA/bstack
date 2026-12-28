@@ -4,7 +4,7 @@ description: Design reusable subagent blueprints, write standalone delegation br
 license: MIT
 metadata:
   author: Bstack
-  version: "1.1.0"
+  version: "1.2.1"
 ---
 
 # Subagent Designer
@@ -50,7 +50,7 @@ Make subagents succeed **on the first run** without hallucinating, bloating cont
 4. **Structured return**: Require `PASS` | `ISSUES` | `BLOCKED`, `file:line` evidence, changed files, and `Unverified / Gaps`.
 
 ### Mode 2: Brief (Standalone Delegation Brief)
-1. **Pass the ROI check first**: If `<=3` files / trivial edit, keep it in the parent thread (no spawn).
+1. **Pass the ROI check & Ambiguity Gate first**: If `<=3` files / trivial edit, keep it in the parent thread (no spawn). If the user's goal, what to inspect/extract, or done criteria are unclear (e.g., "study this site" or "check these clips" without stating what matters), **ask 1–3 objective, plain-language questions** (concrete options + recommended default, no jargon) before writing a brief or spawning—never dispatch a vague, speculative worker.
 2. **Lead with Goal + Done Predicate**: 1–2 sentences stating the exact observable end state.
 3. **Pass a Surgical Context Packet (Point, don't paste)**:
    - **Focused Researcher / Bounded Implementer**: Give a compact (~10-line) direct Context Packet—exact `file:line` pointers, symbol names/SHAs, and 2–3 non-negotiable constraints (never paste `>40` lines of source or full chat logs). This eliminates 60–80% of wasted discovery reads while keeping worker accuracy high.

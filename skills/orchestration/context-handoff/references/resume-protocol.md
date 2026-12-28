@@ -6,7 +6,8 @@ When starting from an existing handoff packet, validate **drift** cheaply instea
 1. **Check volatile anchors only** (when applicable):
    - Repo path and branch/HEAD match `workspace` and `branch_or_sha`.
    - `git status --short` matches `dirty_state` / `artifacts_changed`.
-   - Files named in `next_action` still exist.
+   - Files named in `next_action` and any live `resources` (ports/processes/temp DBs) match reality.
+   - Treat the packet as **context, not proof that a check still passes**—re-verify claimed `PASS` checks before relying on them after drift or time gaps.
 2. **Respect `decisions_locked`**:
    - Do not re-open settled decisions unless direct observation contradicts them.
 3. **Handle drift or contradictions explicitly**:

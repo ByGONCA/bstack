@@ -4,7 +4,7 @@ description: Build and run agent-operable CLIs with --json/--summary/--dry-run, 
 license: MIT
 metadata:
   author: Bstack
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # Agent CLI Harness (`/cli-harness`)
@@ -36,6 +36,7 @@ Turn opaque backend pipelines (video/clip generation, media processing, PDF/data
 3. **Run the fast Golden-Sample Dogfood Loop**:
    - Use a **tiny representative fixture** (e.g., 20–60s video, 10-row dataset) that finishes in seconds before testing full inputs.
    - Execute `run` → `verify` → **actually inspect** the generated artifact (metadata, sampled frames/screenshots, transcripts, JSON rows, filtered error logs).
+   - **Batches of generated videos/clips or heavy screenshots**: Offload inspection to disposable **fresh-eyes** read-only subagents (1 per clip/batch, starting at low FPS `0.5–1 fps` + transcript/metadata) using the contract in `references/artifact-invariant-checks.md` (`<=20` lines, fixed checklist + open `unexpected_issues:` slot). Do **not** leak prior fix rationale to the reviewer (prevents confirmation bias). Run at most **1 targeted follow-up pass** on flagged timestamps only (never re-watch `OK` clips); on the parent, open only a 3–5s excerpt when confirming a subtle defect.
    - Log every concrete defect (`P0` broken/corrupt/missing output → `P1` wrong timing/ratio/sync/cutoff → `P2` polish).
    - Fix the **root cause** in backend code (never mask in the CLI), then re-run the **exact same sample** to prove `before -> after`.
 4. **Emit compact verdict**:

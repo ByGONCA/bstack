@@ -4,7 +4,7 @@ description: Route tasks and subagents to neutral tiers (direct, light, standard
 license: MIT
 metadata:
   author: Bstack
-  version: "1.1.0"
+  version: "1.2.1"
 ---
 
 # Model Routing
@@ -24,6 +24,7 @@ Spawning a subagent **increases total raw tokens** (cold prompt + tool schemas +
 - **<=3 files or <150 lines or tightly coupled edits** → run **direct** on the parent model (do **not** spawn).
 - **Broad context gathering / multi-file research (`>=4` files)** → **proactively offload** to 1–3 **`standard`**-tier `research` workers (not `light`; reserve `light` only for narrow mechanical inventory) returning a `<=25`-line Context Packet (`file:line` pointers, facts, constraints) so the `heavy` parent stays clean and saves quota.
 - **Direct surgical context vs. blind review**: Feed focused research/execution workers a compact direct Context Packet (`file:line` + goal + 2–3 constraints) to skip discovery churn; keep `/cold-review` workers strictly zero-chat-history.
+- **Heavy media or external reference sets (videos/clips, image batches, 2+ design URLs/component repos)** → **proactively offload** to disposable read-only **`standard`** inspectors (1 per clip/ref; **`heavy`** for subtle creative/timing judgment), returning a `<=20`-line report (timestamps or `Adopt/Adapt/Reject`). Never keep frames or third-party HTML/CSS trapped in the parent coding context across turns; open only a 3–5s excerpt or 1–2 frames on the parent to confirm ambiguous findings.
 - **Deterministic transform, count, lint, or scan** → run a **script** (zero LLM cost, zero variance).
 
 ## Responsibility Split (4 Neutral Tiers)

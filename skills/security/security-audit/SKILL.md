@@ -4,7 +4,7 @@ description: Audit code, APIs, auth/RLS, and secrets for OWASP bugs, injection, 
 license: MIT
 metadata:
   author: Bstack
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # Security Audit (`/security-audit`)
@@ -46,6 +46,7 @@ Find real, exploitable security defects before code ships—starting with a dete
    - **Scanner summary**: command run, files scanned, secret hits, pattern hits.
    - **Findings (`P0 → P1 → P2`)**: `file:line`, attack vector, exact minimal remediation.
    - **Unverified areas**: external infra, runtime WAF/TLS, or prod config not visible in the repo.
+   - **Multi-session checkpoint (broad audits only)**: When an audit spans sessions, record a private checkpoint outside the repo listing covered paths, remaining paths, and open questions—keeping `AUDIT` mode strictly read-only until remediation is explicitly approved.
 
 ## Constraints
 

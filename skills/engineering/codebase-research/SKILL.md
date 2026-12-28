@@ -4,7 +4,7 @@ description: Deep repo audit, hidden bug-hunting, drift detection, and improveme
 license: MIT
 metadata:
   author: Bstack
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # Codebase Research (`/repo-audit`)
@@ -54,6 +54,7 @@ Apply a lightweight version of this discipline even without being explicitly ask
    - **Drift & structural debt**: where implementation, config, docs, or tests disagree.
    - **Code-anchored opportunities**: 3–5 concrete ideas tied to actual gaps (label `Quick Win` / `High Leverage`).
    - **Actionable next packages**: 2–3 bounded next steps the user can pick from immediately.
+   - **Sanitation split (when auditing cleanup/debt)**: Measure counts with real commands run *now* (never estimates); separate safe mechanical fixes from human-judgment calls (e.g., exports that may be consumed dynamically), defaulting to the conservative option when unconfirmed.
 
 ## Constraints
 
