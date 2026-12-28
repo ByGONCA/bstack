@@ -18,7 +18,7 @@ Canonical skills live once under `skills/<category>/<skill-name>/SKILL.md`. Plat
 ## Repository Layout
 
 - `core/` — Shared engineering principles, routing conventions, quality standards, and architecture summary.
-- `skills/` — Canonical category directories (`core`, `engineering`, `orchestration`, `design`, `security`, `product`) containing Bstack's 39 native skills.
+- `skills/` — Canonical category directories (`core`, `engineering`, `orchestration`, `design`, `security`, `product`) containing Bstack's 40 native skills.
 - `templates/` — Authoring templates for `SKILL.md`, skill READMEs, and evaluations.
 - `evaluations/` — Scaffolding for datasets, test cases, baselines, and results.
 - `adapters/` — Isolated platform manifests and adapter documentation.
@@ -61,6 +61,12 @@ node scripts/sync/sync.mjs --platform cursor --dry-run
 
 # Check cross-host drift and token budgets
 node scripts/doctor/doctor.mjs
+
+# Run deterministic routing & baseline evaluation
+node scripts/evaluate/evaluate.mjs
+
+# Inspect local opt-in telemetry report (disabled by default)
+node scripts/telemetry/telemetry.mjs report
 
 # Run automated tests
 node --test "scripts/tests/*.test.mjs"

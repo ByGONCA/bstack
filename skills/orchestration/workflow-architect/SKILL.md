@@ -53,11 +53,10 @@ Use `references/execution-decision-matrix.md` to pick the **cheapest reliable me
 - When two steps touch the same artifact, either split ownership into separate files/worktrees or serialize them explicitly.
 
 ### 4. Attach Entry/Exit Gates, Partial-Failure Recovery & Compact Handoffs
-- Every stage gets:
-  - **Entry**: smallest set of inputs/pointers (never "re-read the whole repo").
-  - **Exit gate**: binary, checkable proof (test result, validator exit 0, diff summary, screenshot, or fresh review verdict).
-  - **Partial-failure recovery**: if 1 of N parallel workers fails or returns `BLOCKED`, keep the N-1 passing artifacts and retry **only** the failed slice in a fresh worker (escalating 1 tier per `model-routing` if it was a reasoning error)—never re-run the entire fan-out.
-- Use the compact handoff packet in `references/handoff-packet-pattern.md` so downstream stages never rediscover already-inspected facts.
+- **Entry**: smallest set of inputs/pointers (never "re-read the whole repo").
+- **Exit gate**: binary proof (test exit 0, validator PASS, diff summary, screenshot, or `/cold-review` verdict).
+- **Partial-failure recovery**: keep N-1 passing artifacts and retry **only** the failed slice in a fresh worker (escalate 1 tier via `model-routing` on reasoning errors).
+- Carry cross-stage state via `context-handoff` (see `references/handoff-packet-pattern.md`).
 
 ### 5. Optimize Existing Workflows (Optimize Mode Only)
 Audit the current flow for the 5 highest-impact wastes:
@@ -69,10 +68,7 @@ Audit the current flow for the 5 highest-impact wastes:
 
 ## Optional `poteto-mode` Harmony
 
-`workflow-architect` works standalone with zero dependency on `poteto-mode`. When `poteto-mode` is active:
-- **Check playbooks first**: If the task maps cleanly to an existing `poteto-mode` playbook (e.g., Bug fix, Feature, Refactoring), use that playbook instead of inventing a custom workflow.
-- **Map parallel lanes to `swarm`**: When a workflow has an independent fan-out stage, note that execution can use `swarm` (with `PASS` / `ISSUES` / `BLOCKED` reports) and delegate brief creation to `subagent-designer`.
-- **Keep irreversible writes gated**: Pause for explicit human approval before destructive writes, deploys, force-pushes, or external messages.
+Standalone (zero dependency on `poteto-mode`). When `poteto-mode` is active: use matching built-in playbooks before inventing a custom DAG, map independent fan-outs to `swarm` (briefed via `subagent-designer`), and keep destructive/external writes human-gated.
 
 ## Constraints
 

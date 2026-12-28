@@ -39,7 +39,7 @@ Use this discipline even when the user does not explicitly say "research" whenev
    - Tier 3: Forums/blogs (use only as clues to verify against Tier 1—never as sole proof).
    - Always capture **version/date** so old APIs are never mixed with current ones.
 3. **Parallelize multi-option comparisons** (when subagents are available):
-   - When comparing 2–4 distinct candidates, spawn one read-only worker per candidate (`model-routing`: `light` for fact extraction, `standard` for trade-off analysis; briefed via `subagent-designer`).
+   - When comparing 2–4 distinct candidates, spawn one read-only worker per candidate (`model-routing`: **`standard`**, never `light`; briefed via `subagent-designer`).
    - Require each worker to return a fixed compact packet (`<=20` lines, `context-handoff` style) with verified facts, limits, and sources. Keep synthesis and final judgment on the strong parent model.
 4. **Seek counter-evidence (mandatory anti-bias step)**:
    - For every leading recommendation, run at least one adversarial query targeting **gotchas, known bugs, limitations, pricing cliffs, migration pain, or when it fails in production**.

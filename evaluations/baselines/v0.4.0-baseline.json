@@ -1,0 +1,21 @@
+{
+  "version": "0.4.0",
+  "createdAt": "2026-12-28",
+  "validation": {
+    "ok": true,
+    "alwaysLoadedEstTokens": 2599,
+    "explicitOnlyEstTokens": 517,
+    "overlapWarnings": 0,
+    "depGraphEdges": 136,
+    "depGraphCycles": 0,
+    "brokenSkillRefs": 0,
+    "brokenObsidianLinks": 0
+  },
+  "routing": {
+    "dataset": "routing-eval-v1.json",
+    "total": 20,
+    "passed": 20,
+    "passRate": 1,
+    "top1Accuracy": 1
+  }
+}

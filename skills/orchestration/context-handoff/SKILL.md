@@ -46,6 +46,14 @@ Load only the reference file for the active mode.
 5. **Preserve unverified assumptions**: Explicitly label inferences, guesses, or external state that might drift before resume.
 6. **Add a single next action**: Give the exact first move the receiver should execute (command, file to inspect, or decision gate).
 
+### Context Pressure Check (When to Suggest `/compact`)
+Skills cannot read exact host token counters or execute `/compact` automatically. Instead, watch for observable bloat signals:
+- Changing phase/topic after a long multi-step implementation.
+- Large file reads, diffs, or command logs accumulating across many turns.
+- Re-reading already inspected files or losing track of earlier decisions.
+
+When these appear, add 1 short notice before continuing: emit a compact `<=25`-line handoff packet first so state survives compaction, then suggest the user run `/compact` (or start a fresh session with that packet). Never claim an exact token percentage you cannot measure.
+
 ### Mode 2: Resume & Multi-Worker Synthesis (Validate Before Acting)
 1. Read `references/resume-protocol.md`.
 2. **Trust pointers, verify drift**: Check volatile state that could have changed since the packet was written (e.g., `git status`, active branch/HEAD, live resources, or whether referenced files still exist). Treat every handoff as **context, not proof that a check still passes**—re-run stale verification claims before building on them. Do **not** re-read every already-inspected file blindly.

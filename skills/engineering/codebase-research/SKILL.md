@@ -37,7 +37,7 @@ Apply a lightweight version of this discipline even without being explicitly ask
 2. **Map topology**: List directory structure, entry points, configs, and recent commits so you know where truth lives and where churn happens.
 3. **Choose execution shape** (with `workflow-architect` / `model-routing`):
    - **Small scope (<=10 files)**: inspect directly in the main thread.
-   - **Medium/large repo**: fan out **read-only parallel subagents** (one lens per worker; see `references/research-lenses.md`) briefed via `subagent-designer` rules. Use `light` for mechanical inventory/drift sweeps, `standard` for logic/edge-case/test lenses, and keep framing + synthesis on the strong parent model.
+   - **Medium/large repo**: fan out **read-only parallel subagents** (one lens per worker; see `references/research-lenses.md`) briefed via `subagent-designer` rules. Use deterministic scripts for mechanical inventory/drift sweeps, **`standard` (never `light`)** for research/audit lenses, and keep framing + synthesis on the strong parent model.
    - If the host does not support subagents, run the same lenses sequentially and record compact bullets to avoid context drift.
 4. **Enforce evidence & anti-noise rules**:
    - Every bug, drift item, or claim requires exact `file:line` evidence or command output.

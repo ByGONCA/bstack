@@ -35,4 +35,5 @@ brain/.obsidian/graph.json
 evaluations/results/*.local.*
 .bstack-install-report*.json
 .bstack-state/
+.bstack/
 tmp/

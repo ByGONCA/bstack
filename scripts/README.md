@@ -8,6 +8,7 @@ Zero-dependency Node.js ES modules (`.mjs`) tested with `node:test`. Requires No
 - `sync/gen-registry.mjs` — Deterministic generator for `brain/03 - Skill System/Skill Registry.md` and `brain/04 - Categories/Categories Index.md` (with `--check` CI gate).
 - `doctor/doctor.mjs` — Cross-platform health check (installed counts, drift, `explicitOnly` token estimate, `--fix-explicit-only`).
 - `scaffold/new-skill.mjs` — Deterministic scaffolder creating `SKILL.md`, `README.md`, and planned eval suite.
-- `validate/validate.mjs` — Validates repository structure, YAML config, adapter manifests, templates, skills, context budgets, local refs, and Obsidian wikilinks.
-- `evaluate/evaluate.mjs` — Evaluation scaffolding and planned suite coverage reporter (no automated LLM eval runner yet).
-- `tests/` — Automated `node:test` suites (`install.test.mjs`, `validate.test.mjs`, `yaml-frontmatter.test.mjs`, `obsidian-scripts.test.mjs`).
+- `validate/validate.mjs` — Validates repository structure, YAML config, adapter manifests, templates, skills, context budgets, local/cross-skill refs, positive-trigger overlaps, dependency cycles, and Obsidian wikilinks.
+- `evaluate/evaluate.mjs` — Deterministic Phase 6 evaluation runner (routing dataset accuracy, governance/budget metrics, and baseline regression diffing).
+- `telemetry/telemetry.mjs` — Local opt-in telemetry recorder and aggregator (`record`, `report`, `clear`; disabled by default, zero network calls).
+- `tests/` — Automated `node:test` suites (`install.test.mjs`, `validate.test.mjs`, `evaluate.test.mjs`, `telemetry.test.mjs`, `yaml-frontmatter.test.mjs`, `obsidian-scripts.test.mjs`, `doctor-scaffold.test.mjs`, `scan-deps.test.mjs`, `security-scanner.test.mjs`, `subagent-brief-lint.test.mjs`, `validate-harness.test.mjs`).

@@ -88,9 +88,5 @@ Do not load all four levels automatically.
 ## References
 
 - `scripts/build-context-index.mjs` — zero-dependency deterministic vault index & ranked `--query` lookup (`--limit`, `--markdown`, excludes `Archive/` by default).
-- `references/retrieval-recipes.md` — task-specific retrieval paths, conflict resolution, and compression rules.
-
-## References
-
-- `references/retrieval-recipes.md` — Read only for specific retrieval patterns (bug fix, impact analysis, API lookup, conflict resolution) and compression rules.
+- `references/retrieval-recipes.md` — task-specific retrieval patterns (bug fix, impact analysis, API lookup, conflict resolution) and compression rules.
 - Structural governance & L0–L3 spec: sibling skill `obsidian-vault-architect`.

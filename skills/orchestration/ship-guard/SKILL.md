@@ -42,7 +42,7 @@ Provide **one reliable parent slash command** to take work from "looks done" to 
 4. **Independent Zero-Context Review (`/cold-review`)**
    - Invoke **`cold-review`** using **fresh, read-only** specialist subagents with zero chat history.
    - Choose lenses matching the real risk (Bugs, Error Paths, Security, Tests, Simplicity).
-   - Use **`model-routing`** to keep mechanical sweeps cheap (`light`), standard reviews on `standard`, and critical security/architecture checks on `heavy` / `diverse-panel`.
+   - Use **`model-routing`** tiers: deterministic scripts for mechanical checks, **`standard` minimum (never `light`)** for `/cold-review`, and `heavy` / `diverse-panel` for critical security, DB, or concurrency checks.
 
 5. **Fix Loop (Only for Proven `P0` / `P1` Defects)**
    - If Steps 3 or 4 prove any `P0` or `P1` defect, fix the root cause (never hide the symptom) using a **fresh** builder brief (`subagent-designer`) carrying a compact **`context-handoff`** packet.

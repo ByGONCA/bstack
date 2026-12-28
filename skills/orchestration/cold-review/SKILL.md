@@ -53,7 +53,7 @@ Load only the chosen lenses from `references/specialist-lenses.md`:
 - **Simplicity & Bloat Reviewer** *(dead code, unnecessary abstractions, hidden state)*
 
 ### 2. Choose Capability Tier (Pair with `model-routing`)
-- Routine check or single narrow file: `standard` (or `light` only for mechanical checklist sweeps with binary checks).
+- Routine check or single narrow file: **`standard` minimum (never `light`)**.
 - Subtle bugs, concurrency, security, or cross-module changes: `heavy` or `diverse-panel` (a different model family catches blind spots the author model shares).
 
 ### 3. Build the Blind Brief

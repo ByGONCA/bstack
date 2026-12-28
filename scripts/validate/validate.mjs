@@ -58,6 +58,131 @@ function collectObsidianNotes(brainDir) {
   return { files, byBasename, byRelNoExt };
 }
 
+const OVERLAP_STOP_WORDS = new Set([
+  "when", "with", "that", "this", "from", "into", "your", "used", "uses",
+  "only", "also", "before", "after", "about", "over", "more", "than", "have",
+  "will", "each", "most", "some", "such", "they", "them", "their", "what",
+  "which", "where", "while", "without", "through", "between", "against",
+  "across", "should", "could", "would", "using", "need", "needs", "make",
+  "makes", "like", "just", "does", "skill", "skills", "task", "tasks",
+  "file", "files", "code", "work", "workflow", "check", "checks",
+]);
+
+export function extractPositiveTriggerTokens(description) {
+  const positive = String(description || "")
+    .replace(/\b(?:not\s+for|don'?t\s+use|do\s+not\s+use|never\s+for|skip\s+(?:on|for)|instead\s+of|rather\s+than)\b[^.;]*/gi, " ")
+    .replace(/;\s*not\b[^.]*/gi, " ")
+    .toLowerCase()
+    .replace(/[^a-z0-9\-\s]/g, " ");
+  return new Set(
+    positive
+      .split(/\s+/)
+      .filter((w) => w.length >= 4 && !OVERLAP_STOP_WORDS.has(w))
+  );
+}
+
+export function analyzeSkillOverlaps(skillRecords, { jaccardWarn = 0.30, minShared = 4 } = {}) {
+  const tokenized = skillRecords.map((s) => ({
+    ...s,
+    tokens: extractPositiveTriggerTokens(s.description),
+  }));
+  const overlaps = [];
+  for (let i = 0; i < tokenized.length; i++) {
+    for (let j = i + 1; j < tokenized.length; j++) {
+      const a = tokenized[i];
+      const b = tokenized[j];
+      const shared = [...a.tokens].filter((t) => b.tokens.has(t)).sort();
+      const unionSize = new Set([...a.tokens, ...b.tokens]).size;
+      const jaccard = unionSize > 0 ? shared.length / unionSize : 0;
+      if (shared.length >= minShared && jaccard >= jaccardWarn) {
+        overlaps.push({
+          a: a.id,
+          b: b.id,
+          jaccard: Number(jaccard.toFixed(3)),
+          shared,
+        });
+      }
+    }
+  }
+  overlaps.sort((x, y) => y.jaccard - x.jaccard);
+  return overlaps;
+}
+
+export function analyzeDependencyGraph(skillRecords) {
+  const byId = new Map(skillRecords.map((s) => [s.id, s]));
+  const byName = new Map(skillRecords.map((s) => [s.name, s]));
+  const edges = new Map();
+  const related = new Map();
+  const brokenCrossRefs = [];
+  const crossRefRe = /skills\/([a-z0-9-]+)\/([a-z0-9-]+)/g;
+  const backtickNameRe = /`\/?([a-z0-9][a-z0-9-]+)`/g;
+
+  for (const s of skillRecords) {
+    const scannable = s.raw.replace(/```[\s\S]*?```/g, "");
+    const strictTargets = new Set();
+    const relTargets = new Set();
+    let m;
+    crossRefRe.lastIndex = 0;
+    while ((m = crossRefRe.exec(scannable)) !== null) {
+      const targetId = `${m[1]}/${m[2]}`;
+      if (m[1] === "category" || m[2] === "skill-name") continue;
+      if (targetId === s.id) continue;
+      if (!byId.has(targetId)) {
+        brokenCrossRefs.push({ from: s.id, target: targetId });
+      } else if (s.name !== "bstack-mode") {
+        strictTargets.add(targetId);
+        relTargets.add(targetId);
+      }
+    }
+    if (s.name !== "bstack-mode") {
+      backtickNameRe.lastIndex = 0;
+      while ((m = backtickNameRe.exec(scannable)) !== null) {
+        const target = byName.get(m[1]);
+        if (target && target.id !== s.id && target.name !== "bstack-mode") {
+          relTargets.add(target.id);
+        }
+      }
+    }
+    edges.set(s.id, [...strictTargets].sort());
+    related.set(s.id, [...relTargets].sort());
+  }
+
+  // Detect directed cycles on strict explicit path dependencies (3-color DFS)
+  const color = new Map(); // 0=unvisited, 1=visiting, 2=done
+  const cycles = [];
+  const stack = [];
+  function dfs(node) {
+    color.set(node, 1);
+    stack.push(node);
+    for (const next of edges.get(node) || []) {
+      const c = color.get(next) || 0;
+      if (c === 1) {
+        const idx = stack.indexOf(next);
+        cycles.push([...stack.slice(idx), next]);
+      } else if (c === 0) {
+        dfs(next);
+      }
+    }
+    stack.pop();
+    color.set(node, 2);
+  }
+  for (const id of edges.keys()) {
+    if ((color.get(id) || 0) === 0) dfs(id);
+  }
+
+  let edgeCount = 0;
+  for (const list of related.values()) edgeCount += list.length;
+  return {
+    nodes: skillRecords.length,
+    edgeCount,
+    edges: Object.fromEntries(related),
+    strictEdges: Object.fromEntries(edges),
+    brokenCrossRefs,
+    cycles,
+    byNameCount: byName.size,
+  };
+}
+
 export function runValidation(repoRoot = DEFAULT_REPO_ROOT) {
   const errors = [];
   const warnings = [];
@@ -193,6 +318,7 @@ export function runValidation(repoRoot = DEFAULT_REPO_ROOT) {
   // 4. Validate any canonical skills under skills/<category>/<skill-name>/
   const skills = discoverSkills(repoRoot, categories);
   const seenSkillNames = new Map();
+  const skillRecords = [];
   let alwaysLoadedChars = 0;
   let brokenSkillRefs = 0;
   const ALWAYS_LOADED_WARN_TOKENS = 2600;
@@ -230,6 +356,13 @@ export function runValidation(repoRoot = DEFAULT_REPO_ROOT) {
 
     const skillDir = path.join(repoRoot, "skills", skill.category, skill.dirName);
     const skillRaw = fs.readFileSync(path.join(skillDir, "SKILL.md"), "utf8");
+    skillRecords.push({
+      id: `${skill.category}/${skill.dirName}`,
+      name,
+      category: skill.category,
+      description: desc,
+      raw: skillRaw,
+    });
     const lineCount = skillRaw.replace(/\r?\n$/, "").split(/\r?\n/).length;
     if (lineCount > 500) {
       errors.push(`${skillRel}/SKILL.md: ${lineCount} lines exceeds 500-line ceiling (move detail to references/).`);
@@ -277,6 +410,20 @@ export function runValidation(repoRoot = DEFAULT_REPO_ROOT) {
   }
   checks.push("native-skills", "context-budget-and-refs");
 
+  // 4b. Skill overlap detection & dependency graph validation
+  const overlaps = analyzeSkillOverlaps(skillRecords);
+  for (const ov of overlaps) {
+    warnings.push(`High positive-trigger overlap (${ov.jaccard}) between "${ov.a}" and "${ov.b}" [shared: ${ov.shared.join(", ")}].`);
+  }
+  const depGraph = analyzeDependencyGraph(skillRecords);
+  for (const br of depGraph.brokenCrossRefs) {
+    errors.push(`skills/${br.from}/SKILL.md: broken cross-skill reference "skills/${br.target}".`);
+  }
+  for (const cyc of depGraph.cycles) {
+    warnings.push(`Skill dependency cycle detected: ${cyc.join(" -> ")}.`);
+  }
+  checks.push("skill-overlap-and-deps");
+
   // 5. Validate Obsidian Vault internal [[wikilinks]]
   const brainDir = path.join(repoRoot, "brain");
   let brokenLinks = 0;
@@ -320,9 +467,15 @@ export function runValidation(repoRoot = DEFAULT_REPO_ROOT) {
       explicitOnlyEstTokens,
       explicitOnlyAllowlistCount: allowlistSet.size,
       brokenSkillRefs,
+      overlapWarnings: overlaps.length,
+      depGraphEdges: depGraph.edgeCount,
+      depGraphCycles: depGraph.cycles.length,
+      brokenCrossSkillRefs: depGraph.brokenCrossRefs.length,
       obsidianLinksChecked: totalLinks,
       brokenObsidianLinks: brokenLinks,
     },
+    overlaps,
+    depGraph,
     errors,
     warnings,
   };
@@ -357,7 +510,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     console.log(`Bstack validation: ${result.ok ? "PASS" : "FAIL"}`);
     console.log(`Checks: ${result.checks.join(", ")}`);
     console.log(
-      `Stats: categories=${result.stats.categories}, platforms=${result.stats.platforms}, nativeSkills=${result.stats.nativeSkills}, alwaysLoaded~=${result.stats.alwaysLoadedEstTokens}tok (${result.stats.alwaysLoadedChars}ch), explicitOnly~=${result.stats.explicitOnlyEstTokens}tok (${result.stats.explicitOnlyAllowlistCount} auto), brokenSkillRefs=${result.stats.brokenSkillRefs}, obsidianLinks=${result.stats.obsidianLinksChecked}, brokenLinks=${result.stats.brokenObsidianLinks}`
+      `Stats: categories=${result.stats.categories}, platforms=${result.stats.platforms}, nativeSkills=${result.stats.nativeSkills}, alwaysLoaded~=${result.stats.alwaysLoadedEstTokens}tok (${result.stats.alwaysLoadedChars}ch), explicitOnly~=${result.stats.explicitOnlyEstTokens}tok (${result.stats.explicitOnlyAllowlistCount} auto), brokenSkillRefs=${result.stats.brokenSkillRefs}, overlaps=${result.stats.overlapWarnings}, depEdges=${result.stats.depGraphEdges}, depCycles=${result.stats.depGraphCycles}, obsidianLinks=${result.stats.obsidianLinksChecked}, brokenLinks=${result.stats.brokenObsidianLinks}`
     );
     if (result.warnings.length > 0) {
       console.log(`\nWarnings (${result.warnings.length}):`);

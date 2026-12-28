@@ -1,0 +1,126 @@
+{
+  "version": "1.0.0",
+  "description": "Deterministic routing & negative-boundary evaluation dataset for Bstack native skills.",
+  "cases": [
+    {
+      "id": "RT-01",
+      "prompt": "Audit this API route and RLS policies for SQL injection, SSRF, and leaked secrets",
+      "expectedSkills": ["security-audit"],
+      "forbiddenSkills": ["ui-motion-craft"]
+    },
+    {
+      "id": "RT-02",
+      "prompt": "Review this Postgres migration adding a NOT NULL column on a 50M-row table for lock timeout and expand-contract rollback",
+      "expectedSkills": ["db-migration-guard"],
+      "forbiddenSkills": ["ui-anti-slop"]
+    },
+    {
+      "id": "RT-03",
+      "prompt": "Run /ship-guard full before merging this PR with worktrees and backend changes",
+      "expectedSkills": ["ship-guard"],
+      "forbiddenSkills": []
+    },
+    {
+      "id": "RT-04",
+      "prompt": "Run a zero-context /cold-review on this pull request diff to catch hidden bugs",
+      "expectedSkills": ["cold-review"],
+      "forbiddenSkills": []
+    },
+    {
+      "id": "RT-05",
+      "prompt": "Verify live backend HTTP endpoints, database persistence, and auth cookies against a running server",
+      "expectedSkills": ["backend-verify"],
+      "forbiddenSkills": ["cold-review"]
+    },
+    {
+      "id": "RT-06",
+      "prompt": "Audit package.json dependencies, lockfile supply chain, and GitHub Actions workflow permissions",
+      "expectedSkills": ["deps-and-permissions-guard"],
+      "forbiddenSkills": []
+    },
+    {
+      "id": "RT-07",
+      "prompt": "Check our test suite for mock-only tests and weak assertions that hide real regressions",
+      "expectedSkills": ["test-guard"],
+      "forbiddenSkills": []
+    },
+    {
+      "id": "RT-08",
+      "prompt": "Trace the root cause of this flaky race condition and failing stack trace",
+      "expectedSkills": ["debug-root-cause"],
+      "forbiddenSkills": []
+    },
+    {
+      "id": "RT-09",
+      "prompt": "Design a headless CLI harness with --json, --summary, and --dry-run for autonomous verification",
+      "expectedSkills": ["agent-cli-harness"],
+      "forbiddenSkills": []
+    },
+    {
+      "id": "RT-10",
+      "prompt": "Audit WCAG accessibility, keyboard navigation, focus-visible, ARIA labels, and contrast",
+      "expectedSkills": ["a11y-audit"],
+      "forbiddenSkills": []
+    },
+    {
+      "id": "RT-11",
+      "prompt": "Review CSS animations, easing curves, transition durations, and prefers-reduced-motion",
+      "expectedSkills": ["ui-motion-craft"],
+      "forbiddenSkills": []
+    },
+    {
+      "id": "RT-12",
+      "prompt": "Audit bundle size, Core Web Vitals LCP/CLS/INP, and N+1 query performance budgets",
+      "expectedSkills": ["perf-budget-auditor"],
+      "forbiddenSkills": []
+    },
+    {
+      "id": "RT-13",
+      "prompt": "Choose capability tiers light, standard, or heavy for parallel subagent model routing",
+      "expectedSkills": ["model-routing"],
+      "forbiddenSkills": []
+    },
+    {
+      "id": "RT-14",
+      "prompt": "Compress our session state into a compact handoff packet before switching agents",
+      "expectedSkills": ["context-handoff"],
+      "forbiddenSkills": []
+    },
+    {
+      "id": "RT-15",
+      "prompt": "Inspect overlapping git worktrees and merge branches cleanly in dependency order",
+      "expectedSkills": ["worktree-merge-curator"],
+      "forbiddenSkills": []
+    },
+    {
+      "id": "RT-16",
+      "prompt": "Compare primary-source library docs and API trade-offs with counter-evidence",
+      "expectedSkills": ["deep-research"],
+      "forbiddenSkills": []
+    },
+    {
+      "id": "RT-17",
+      "prompt": "Write a v1 product specification with acceptance criteria, edge cases, and non-goals",
+      "expectedSkills": ["spec-architect"],
+      "forbiddenSkills": []
+    },
+    {
+      "id": "RT-18",
+      "prompt": "Recall minimal L0-L2 context from the Obsidian vault Navigation Map before planning",
+      "expectedSkills": ["obsidian-context-engineering"],
+      "forbiddenSkills": []
+    },
+    {
+      "id": "RT-19",
+      "prompt": "Audit the Obsidian vault for broken wikilinks, orphan notes, and frontmatter drift",
+      "expectedSkills": ["obsidian-vault-auditor"],
+      "forbiddenSkills": []
+    },
+    {
+      "id": "RT-20",
+      "prompt": "Write a one-line clamp(n, min, max) helper function",
+      "expectedSkills": [],
+      "forbiddenSkills": ["ship-guard", "workflow-architect", "security-audit"]
+    }
+  ]
+}

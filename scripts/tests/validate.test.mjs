@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { runValidation } from "../validate/validate.mjs";
+import { runValidation, analyzeSkillOverlaps, analyzeDependencyGraph } from "../validate/validate.mjs";
 import { renderRegistry } from "../sync/gen-registry.mjs";
 import { DEFAULT_REPO_ROOT } from "../lib/config.mjs";
 
@@ -126,4 +126,53 @@ test("validator reports explicitOnly token estimate and rejects unknown explicit
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }
+});
+
+test("overlap detector flags high positive-trigger overlap and ignores negative boundaries", () => {
+  const positiveOverlap = analyzeSkillOverlaps([
+    {
+      id: "engineering/a",
+      name: "a",
+      category: "engineering",
+      description: "Audit postgres schema migrations rollback safety locks indexes.",
+      raw: "",
+    },
+    {
+      id: "engineering/b",
+      name: "b",
+      category: "engineering",
+      description: "Audit postgres schema migrations rollback safety locks constraints.",
+      raw: "",
+    },
+  ]);
+  assert.equal(positiveOverlap.length, 1);
+  assert.equal(positiveOverlap[0].jaccard >= 0.3, true);
+
+  const negativeOnly = analyzeSkillOverlaps([
+    {
+      id: "engineering/a",
+      name: "a",
+      category: "engineering",
+      description: "Verify live HTTP endpoints and payloads; not for postgres schema migrations rollback locks.",
+      raw: "",
+    },
+    {
+      id: "engineering/b",
+      name: "b",
+      category: "engineering",
+      description: "Review postgres schema migrations rollback locks.",
+      raw: "",
+    },
+  ]);
+  assert.equal(negativeOnly.length, 0);
+});
+
+test("dependency graph catches broken cross-skill refs and directed cycles", () => {
+  const graph = analyzeDependencyGraph([
+    { id: "orchestration/alpha", name: "alpha", category: "orchestration", description: "", raw: "Calls skills/orchestration/beta and skills/engineering/missing-one." },
+    { id: "orchestration/beta", name: "beta", category: "orchestration", description: "", raw: "Loops back to skills/orchestration/alpha." },
+  ]);
+  assert.equal(graph.brokenCrossRefs.length, 1);
+  assert.equal(graph.brokenCrossRefs[0].target, "engineering/missing-one");
+  assert.equal(graph.cycles.length, 1);
 });

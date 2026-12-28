@@ -20,14 +20,14 @@ depends_on:
 - **Supersedes**: [[ADR-0006 Foundation-Only Scope]]
 
 ## Context
-Bstack transitioned from its `0.1.0` foundation baseline to `0.4.0` (`active-skills`) with 22 native skills across `core`, `engineering`, `design`, and `orchestration`. At this scale, always-loaded frontmatter metadata, manual registry tables, and provider-specific flags introduce context bloat and documentation drift if left unchecked.
+Bstack transitioned from its `0.1.0` foundation baseline to `0.4.0` (`active-skills`) with 40 native skills across all 6 categories (`core`, `engineering`, `design`, `orchestration`, `security`, `product`). At this scale, always-loaded frontmatter metadata, trigger overlaps, manual registry tables, and provider-specific flags introduce context bloat and documentation drift if left unchecked.
 
 ## Problem
 How to scale Bstack's native skill catalog while keeping startup context lean, canonical skills 100% provider-agnostic, and generated brain indexes synchronized with source files.
 
 ## Chosen Solution
-1. **Validator-enforced context budgets**: `scripts/validate/validate.mjs` enforces `<=400` char description warnings, `300`/`500` line ceilings on `SKILL.md`, local `references/`/`scripts/` existence checks, and an always-loaded metadata ceiling (`2200` tok warn / `2800` tok hard error).
-2. **Adapter-level `--explicit-only` injection (declarative allowlist)**: `scripts/install/install.mjs --explicit-only` injects `disable-model-invocation: true` only into installed copies for adapters declaring support (`cursor`, `claude-code`, `antigravity`), reading `explicit_only_allowlist` from `config/bstack.yml` (`bstack-mode`, `dictation-intent`, `deep-research`, `codebase-research`, `idea-forge`). Canonical `skills/` stays portable, while `validate.mjs` verifies every allowlisted skill exists and reports both `alwaysLoaded` and `explicitOnly` token estimates.
+1. **Validator-enforced context budgets, overlap & dependency checks**: `scripts/validate/validate.mjs` enforces `<=400` char description warnings, `300`/`500` line ceilings on `SKILL.md`, local `references/`/`scripts/` and cross-skill reference checks, positive-trigger overlap detection, directed dependency cycle checks, and an always-loaded metadata ceiling (`2600` tok warn / `3400` tok hard error).
+2. **Adapter-level `--explicit-only` injection (declarative allowlist)**: `scripts/install/install.mjs --explicit-only` injects `disable-model-invocation: true` only into installed copies for adapters declaring support (`cursor`, `claude-code`, `antigravity`), reading the 9-skill `explicit_only_allowlist` from `config/bstack.yml`. Canonical `skills/` stays portable, while `validate.mjs` verifies every allowlisted skill exists and reports both `alwaysLoaded` and `explicitOnly` token estimates.
 3. **Deterministic generated indexes + CI gate**: `scripts/sync/gen-registry.mjs` generates both [[Skill Registry]] and [[Categories Index]] from canonical `SKILL.md` frontmatter and `config/categories.yml`, verified in CI via `--check` on both Linux and Windows.
 
 ## Consequences

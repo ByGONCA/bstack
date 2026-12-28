@@ -34,7 +34,7 @@ Make subagents succeed **on the first run** without hallucinating, bloating cont
 
 ## The 3 Proven Worker Archetypes (Pick One in Brief Mode)
 
-1. **Read-Only Researcher / Auditor** (`light` or `standard`, `workspace: inherit`):
+1. **Read-Only Researcher / Auditor** (`standard`, never `light`; `workspace: inherit`):
    - Inspects targeted paths/docs, runs read-only checks, returns `<=25` lines of `file:line` pointers (never edits files, never dumps raw logs).
 2. **Bounded Implementer / Test Writer** (`standard`, isolated `workspace: share`/`branch` if parallel):
    - Implements an already-decided interface/spec inside **disjoint** allowed paths, runs the exact test/build command, and returns changed files + real exit status.
@@ -50,14 +50,14 @@ Make subagents succeed **on the first run** without hallucinating, bloating cont
 4. **Structured return**: Require `PASS` | `ISSUES` | `BLOCKED`, `file:line` evidence, changed files, and `Unverified / Gaps`.
 
 ### Mode 2: Brief (Standalone Delegation Brief)
-1. **Pass the ROI check & Ambiguity Gate first**: If `<=3` files / trivial edit, keep it in the parent thread (no spawn). If the user's goal, what to inspect/extract, or done criteria are unclear (e.g., "study this site" or "check these clips" without stating what matters), **ask 1–3 objective, plain-language questions** (concrete options + recommended default, no jargon) before writing a brief or spawning—never dispatch a vague, speculative worker.
+1. **Pass the ROI & Ambiguity Gates first** (per `model-routing` / `bstack-mode`): keep `<=3`-file or trivial edits in the parent thread; if scope or done criteria are unclear, ask 1–3 plain-language questions before spawning.
 2. **Lead with Goal + Done Predicate**: 1–2 sentences stating the exact observable end state.
 3. **Pass a Surgical Context Packet (Point, don't paste)**:
-   - **Focused Researcher / Bounded Implementer**: Give a compact (~10-line) direct Context Packet—exact `file:line` pointers, symbol names/SHAs, and 2–3 non-negotiable constraints (never paste `>40` lines of source or full chat logs). This eliminates 60–80% of wasted discovery reads while keeping worker accuracy high.
-   - **Blind Reviewer (`/cold-review`)**: Never pass parent chat reasoning or justifications—pass only the target diff/paths and neutral acceptance criteria so review stays unbiased.
-4. **Lock Write Scope & Workspace Mode**: Name exact writable paths (or `none (read-only)`), forbidden paths, and use isolated workspaces (`share`/`branch`) whenever 2+ writers run concurrently.
-5. **Set a Read Budget & Stop Rule**: Tell the worker what directories to stay inside and to stop and return `BLOCKED` if an unexpected prerequisite or shared-file conflict appears.
-6. **Require Real Verification & 1-Line Dispatch Trace**: Name the exact command(s) to run, forbid claiming `PASS` without executing them, and when dispatching a worker, surface 1 compact trace line (`Subagent: <role> (<model/tier>, <read-only|isolated>) — <scope>`).
+   - **Researcher / Bounded Implementer**: ~10-line packet (`file:line` pointers, symbols/SHAs, 2–3 hard constraints; never `>40` lines of source or full chat logs).
+   - **Blind Reviewer (`/cold-review`)**: target diff/paths + neutral acceptance criteria only (zero parent reasoning).
+4. **Lock Write Scope & Workspace Mode**: Exact writable paths (or `none (read-only)`), forbidden paths, and isolated workspaces (`share`/`branch`) when 2+ writers run concurrently.
+5. **Set Read Budget & Stop Rule**: Name allowed directories and instruct returning `BLOCKED` on unexpected prerequisites or shared-file conflicts.
+6. **Require Real Verification & Trace**: Name exact verification commands (no unrun `PASS` claims) and emit 1 trace line (`Subagent: <role> (<model/tier>, <read-only|isolated>) — <scope>`).
 
 ### Mode 3: Audit (Diagnose Why a Subagent/Brief Underperforms)
 1. Run the deterministic brief linter first:
