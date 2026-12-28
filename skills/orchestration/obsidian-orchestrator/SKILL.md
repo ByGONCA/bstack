@@ -11,7 +11,7 @@ metadata:
 
 ## Mission
 
-Act as the **single lightweight routing entry point** for the 7-skill Obsidian Knowledge Engineering family. Pick only the specialized skills needed, execute them in dependency order, pass established findings forward via a shared handoff packet, and stop once the task is complete.
+Act as the **single lightweight routing entry point** for the 6 specialized Obsidian Knowledge Engineering skills (plus this orchestrator). Pick only the specialized skills needed, execute them in dependency order, pass established findings forward via a shared handoff packet, and stop once the task is complete.
 
 **Do not duplicate specialized skill responsibilities inside the orchestrator.**
 

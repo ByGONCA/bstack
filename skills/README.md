@@ -2,7 +2,7 @@
 
 `skills/` is the single source of truth for all native Bstack skills.
 
-Current version (`0.4.0`) contains **7 native skills** across `engineering/` (5), `design/` (1), and `orchestration/` (1). Empty category directories (`core/`, `security/`, `product/`) contain only their scope README until skills are authored using `templates/SKILL-TEMPLATE.md`.
+Current version (`0.4.0`) contains **22 native skills** across `core/` (2), `engineering/` (7), `design/` (4), and `orchestration/` (9). Empty category directories (`security/`, `product/`) contain only their scope README until skills are authored using `templates/SKILL-TEMPLATE.md`.
 
 ## Categories
 

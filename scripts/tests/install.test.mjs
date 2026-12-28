@@ -117,3 +117,59 @@ test("sync updates unmodified installed files and refuses to overwrite locally e
     fs.rmSync(dest, { recursive: true, force: true });
   }
 });
+
+test("sync removes unmodified orphaned files and preserves locally modified ones", () => {
+  const repo = createFixtureRepo();
+  const dest = makeTempDir("bstack-dest-");
+  try {
+    const refDir = path.join(repo, "skills", "engineering", "demo-skill", "references");
+    fs.mkdirSync(refDir, { recursive: true });
+    fs.writeFileSync(path.join(refDir, "old.md"), "# Old ref\n");
+    fs.writeFileSync(path.join(refDir, "edited.md"), "# Original\n");
+
+    runInstall({ repoRoot: repo, platform: "cursor", dest });
+    fs.writeFileSync(path.join(dest, "demo-skill", "references", "edited.md"), "# Local edit\n");
+
+    // Delete both from canonical source
+    fs.unlinkSync(path.join(refDir, "old.md"));
+    fs.unlinkSync(path.join(refDir, "edited.md"));
+
+    const synced = runInstall({ repoRoot: repo, platform: "cursor", dest, syncOnly: true });
+    assert.equal(fs.existsSync(path.join(dest, "demo-skill", "references", "old.md")), false);
+    assert.equal(fs.readFileSync(path.join(dest, "demo-skill", "references", "edited.md"), "utf8"), "# Local edit\n");
+    assert.equal(synced.platforms[0].skippedConflict.some((c) => c.file.includes("edited.md")), true);
+  } finally {
+    fs.rmSync(repo, { recursive: true, force: true });
+    fs.rmSync(dest, { recursive: true, force: true });
+  }
+});
+
+test("explicit-only injects disable-model-invocation only in installed copies for supporting adapters", () => {
+  const repo = createFixtureRepo();
+  const dest = makeTempDir("bstack-dest-");
+  try {
+    const adapterPath = path.join(repo, "adapters", "cursor", "adapter.json");
+    const adapter = JSON.parse(fs.readFileSync(adapterPath, "utf8"));
+    adapter.proprietaryOptionalFields = ["disable-model-invocation"];
+    fs.writeFileSync(adapterPath, JSON.stringify(adapter));
+
+    fs.mkdirSync(path.join(repo, "skills", "engineering", "bstack-mode"), { recursive: true });
+    fs.writeFileSync(
+      path.join(repo, "skills", "engineering", "bstack-mode", "SKILL.md"),
+      "---\nname: bstack-mode\ndescription: Router skill.\n---\n# Router\n"
+    );
+
+    runInstall({ repoRoot: repo, platform: "cursor", dest, explicitOnly: true });
+
+    const installedDemo = fs.readFileSync(path.join(dest, "demo-skill", "SKILL.md"), "utf8");
+    const canonicalDemo = fs.readFileSync(path.join(repo, "skills", "engineering", "demo-skill", "SKILL.md"), "utf8");
+    const installedRouter = fs.readFileSync(path.join(dest, "bstack-mode", "SKILL.md"), "utf8");
+
+    assert.match(installedDemo, /^disable-model-invocation: true$/m);
+    assert.doesNotMatch(canonicalDemo, /disable-model-invocation/);
+    assert.doesNotMatch(installedRouter, /disable-model-invocation/);
+  } finally {
+    fs.rmSync(repo, { recursive: true, force: true });
+    fs.rmSync(dest, { recursive: true, force: true });
+  }
+});

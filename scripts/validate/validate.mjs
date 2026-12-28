@@ -186,6 +186,8 @@ export function runValidation(repoRoot = DEFAULT_REPO_ROOT) {
   const seenSkillNames = new Map();
   let alwaysLoadedChars = 0;
   let brokenSkillRefs = 0;
+  const ALWAYS_LOADED_WARN_TOKENS = 2200;
+  const ALWAYS_LOADED_MAX_TOKENS = 2800;
   const localRefRe = /(?:^|[\s`("'])(references\/[a-zA-Z0-9._/-]+\.md|scripts\/[a-zA-Z0-9._/-]+\.[a-zA-Z0-9]+)/g;
 
   for (const skill of skills) {
@@ -202,33 +204,35 @@ export function runValidation(repoRoot = DEFAULT_REPO_ROOT) {
     for (const e of fmRes.errors) errors.push(`${skillRel}/SKILL.md: ${e}`);
     for (const w of fmRes.warnings) warnings.push(`${skillRel}/SKILL.md: ${w}`);
 
-    if (skill.frontmatter.data?.name) {
-      const name = skill.frontmatter.data.name;
+    const name = skill.frontmatter.data?.name || "";
+    const desc = skill.frontmatter.data?.description || "";
+    alwaysLoadedChars += name.length + desc.length;
+    if (desc.length > 400) {
+      warnings.push(`${skillRel}/SKILL.md: description is ${desc.length} chars (target <=400 for lean startup context).`);
+    }
+
+    if (name) {
       if (seenSkillNames.has(name)) {
         errors.push(`Duplicate skill name "${name}" found in both "${seenSkillNames.get(name)}" and "${skill.category}/${skill.dirName}".`);
       } else {
         seenSkillNames.set(name, `${skill.category}/${skill.dirName}`);
       }
-      const desc = skill.frontmatter.data.description || "";
-      alwaysLoadedChars += name.length + desc.length;
-      if (desc.length > 400) {
-        warnings.push(`${skillRel}/SKILL.md: description is ${desc.length} chars (target <=400 for lean startup context).`);
-      }
     }
 
     const skillDir = path.join(repoRoot, "skills", skill.category, skill.dirName);
     const skillRaw = fs.readFileSync(path.join(skillDir, "SKILL.md"), "utf8");
-    const lineCount = skillRaw.split(/\r?\n/).length;
+    const lineCount = skillRaw.replace(/\r?\n$/, "").split(/\r?\n/).length;
     if (lineCount > 500) {
       errors.push(`${skillRel}/SKILL.md: ${lineCount} lines exceeds 500-line ceiling (move detail to references/).`);
     } else if (lineCount > 300) {
       warnings.push(`${skillRel}/SKILL.md: ${lineCount} lines exceeds 300-line target.`);
     }
 
+    const skillScannable = skillRaw.replace(/```[\s\S]*?```/g, "");
     const seenRefs = new Set();
     let refMatch;
     localRefRe.lastIndex = 0;
-    while ((refMatch = localRefRe.exec(skillRaw)) !== null) {
+    while ((refMatch = localRefRe.exec(skillScannable)) !== null) {
       const refPath = refMatch[1];
       if (seenRefs.has(refPath)) continue;
       seenRefs.add(refPath);
@@ -239,6 +243,11 @@ export function runValidation(repoRoot = DEFAULT_REPO_ROOT) {
     }
   }
   const alwaysLoadedEstTokens = Math.ceil(alwaysLoadedChars / 4);
+  if (alwaysLoadedEstTokens > ALWAYS_LOADED_MAX_TOKENS) {
+    errors.push(`Total always-loaded skill metadata (~${alwaysLoadedEstTokens} tok, ${alwaysLoadedChars} chars) exceeds ${ALWAYS_LOADED_MAX_TOKENS}-token ceiling.`);
+  } else if (alwaysLoadedEstTokens > ALWAYS_LOADED_WARN_TOKENS) {
+    warnings.push(`Total always-loaded skill metadata (~${alwaysLoadedEstTokens} tok, ${alwaysLoadedChars} chars) exceeds ${ALWAYS_LOADED_WARN_TOKENS}-token target.`);
+  }
   checks.push("native-skills", "context-budget-and-refs");
 
   // 5. Validate Obsidian Vault internal [[wikilinks]]

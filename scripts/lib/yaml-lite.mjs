@@ -74,6 +74,12 @@ function parseScalar(raw) {
   }
   if (/^-?\d+$/.test(val)) return Number.parseInt(val, 10);
   if (/^-?\d+\.\d+$/.test(val)) return Number.parseFloat(val);
+  if (/^[\[{&*!]/.test(val)) {
+    throw new Error(`Unsupported YAML syntax in scalar value: ${val}`);
+  }
+  if (/^[|>][+\-0-9]*$/.test(val)) {
+    throw new Error(`Unsupported YAML block scalar indicator: ${val}`);
+  }
   return val;
 }
 
@@ -258,5 +264,10 @@ export function parseYaml(text) {
 
   const first = peek();
   if (!first) return {};
-  return parseBlock(first.indent);
+  const result = parseBlock(first.indent);
+  const trailing = peek();
+  if (trailing) {
+    throw new Error(`Unexpected trailing YAML content at line ${trailing.lineNo}: ${trailing.trimmed}`);
+  }
+  return result;
 }

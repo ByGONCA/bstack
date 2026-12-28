@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import os from "node:os";
@@ -25,6 +26,7 @@ function parseArgs(argv) {
     category: null,
     skill: null,
     mode: "copy",
+    explicitOnly: false,
     dryRun: false,
     json: false,
     repoRoot: DEFAULT_REPO_ROOT,
@@ -46,6 +48,7 @@ function parseArgs(argv) {
     else if (arg === "--mode") opts.mode = requireVal(arg, ++i);
     else if (arg === "--repo-root") opts.repoRoot = path.resolve(requireVal(arg, ++i));
     else if (arg === "--dry-run") opts.dryRun = true;
+    else if (arg === "--explicit-only") opts.explicitOnly = true;
     else if (arg === "--json") opts.json = true;
     else if (arg === "--help" || arg === "-h") {
       opts.help = true;
@@ -90,6 +93,21 @@ function loadManifest(manifestPath, platformId, mode) {
   return parsed;
 }
 
+const MODEL_INVOCABLE_ALLOWLIST = new Set(["bstack-mode", "dictation-intent"]);
+
+function injectDisableModelInvocation(content) {
+  const match = content.match(/^(\uFEFF?---\r?\n)([\s\S]*?)(\r?\n---\r?\n)/);
+  if (!match) return content;
+  const [, open, body, close] = match;
+  if (/^disable-model-invocation:/m.test(body)) return content;
+  const eol = open.includes("\r\n") ? "\r\n" : "\n";
+  return `${open}${body}${eol}disable-model-invocation: true${close}${content.slice(match[0].length)}`;
+}
+
+function sha256Buffer(buf) {
+  return crypto.createHash("sha256").update(buf).digest("hex");
+}
+
 export function runInstall(rawOpts = {}) {
   const opts = {
     platform: null,
@@ -99,6 +117,7 @@ export function runInstall(rawOpts = {}) {
     category: null,
     skill: null,
     mode: "copy",
+    explicitOnly: false,
     dryRun: false,
     syncOnly: false,
     repoRoot: DEFAULT_REPO_ROOT,
@@ -286,6 +305,23 @@ export function runInstall(rawOpts = {}) {
       }
 
       // Copy mode with SHA-256 baseline conflict detection & symlink safety
+      function hasSymlinkSegment(rootDir, targetPath) {
+        const relPath = path.relative(rootDir, targetPath);
+        if (!relPath || relPath.startsWith("..")) return false;
+        let current = rootDir;
+        if (isSymlink(current)) return true;
+        for (const part of relPath.split(path.sep)) {
+          if (!part) continue;
+          current = path.join(current, part);
+          if (isSymlink(current)) return true;
+        }
+        return false;
+      }
+
+      if (isSymlink(destRoot)) {
+        pReport.errors.push(`Destination root is a symlink; refusing to write through it in copy mode: ${destRoot}`);
+        continue;
+      }
       if (isSymlink(targetSkillDir)) {
         pReport.skippedConflict.push({
           skill: skill.name,
@@ -296,11 +332,61 @@ export function runInstall(rawOpts = {}) {
       }
 
       const relFiles = listFilesRecursive(skill.skillDir);
+      const currentRelSet = new Set(relFiles);
       const recordedFiles = manifest.skills[skill.name]?.files || {};
       const nextFiles = { ...recordedFiles };
+      const supportsDisableModelInv = (platform.adapter?.proprietaryOptionalFields || []).includes("disable-model-invocation");
+      const shouldInjectExplicitOnly =
+        opts.explicitOnly &&
+        supportsDisableModelInv &&
+        !MODEL_INVOCABLE_ALLOWLIST.has(skill.name);
+      if (opts.explicitOnly && !supportsDisableModelInv && !pReport.notes.some((n) => n.includes("disable-model-invocation"))) {
+        pReport.notes.push(`Platform ${platform.id} does not declare disable-model-invocation support; leaving SKILL.md unmodified.`);
+      }
       let skillAction = "unchanged";
       let skillHadConflict = false;
       let skillFilesDirty = false;
+
+      // Remove tracked files that no longer exist in canonical source (only if unmodified locally)
+      for (const [oldRel, oldHash] of Object.entries(recordedFiles)) {
+        if (currentRelSet.has(oldRel)) continue;
+        const oldDestFile = path.join(targetSkillDir, oldRel);
+        if (!isPathInside(oldDestFile, targetSkillDir)) continue;
+        if (hasSymlinkSegment(destRoot, oldDestFile)) {
+          skillHadConflict = true;
+          pReport.skippedConflict.push({
+            skill: skill.name,
+            file: oldRel,
+            reason: "Refusing to remove orphaned file through a symlink path.",
+          });
+          continue;
+        }
+        if (!exists(oldDestFile)) {
+          delete nextFiles[oldRel];
+          if (!opts.dryRun) {
+            manifestDirty = true;
+            skillFilesDirty = true;
+          }
+          continue;
+        }
+        const oldDestHash = sha256File(oldDestFile);
+        if (oldDestHash === oldHash) {
+          if (!opts.dryRun) {
+            fs.unlinkSync(oldDestFile);
+            delete nextFiles[oldRel];
+            manifestDirty = true;
+            skillFilesDirty = true;
+          }
+          skillAction = "updated";
+        } else {
+          skillHadConflict = true;
+          pReport.skippedConflict.push({
+            skill: skill.name,
+            file: oldRel,
+            reason: "File was removed from source but modified locally; keeping destination file.",
+          });
+        }
+      }
 
       for (const rel of relFiles) {
         const srcFile = path.join(skill.skillDir, rel);
@@ -309,23 +395,28 @@ export function runInstall(rawOpts = {}) {
           pReport.errors.push(`Unsafe relative file path "${rel}" in skill "${skill.name}".`);
           continue;
         }
-        // Reject symlinks on any existing target segment inside targetSkillDir
-        if (isSymlink(destFile)) {
+        // Reject symlinks on any existing target segment inside destRoot/targetSkillDir
+        if (hasSymlinkSegment(destRoot, destFile)) {
           skillHadConflict = true;
           pReport.skippedConflict.push({
             skill: skill.name,
             file: rel,
-            reason: "Destination path is a symlink; refusing to follow or overwrite it in copy mode.",
+            reason: "Destination path contains a symlink segment; refusing to follow or overwrite it in copy mode.",
           });
           continue;
         }
-        const srcHash = sha256File(srcFile);
+        const injectThisFile = shouldInjectExplicitOnly && rel === "SKILL.md";
+        const transformedBuf = injectThisFile
+          ? Buffer.from(injectDisableModelInvocation(fs.readFileSync(srcFile, "utf8")), "utf8")
+          : null;
+        const srcHash = transformedBuf ? sha256Buffer(transformedBuf) : sha256File(srcFile);
         const prevHash = recordedFiles[rel];
 
         if (!exists(destFile)) {
           if (!opts.dryRun) {
             ensureDir(path.dirname(destFile));
-            fs.copyFileSync(srcFile, destFile);
+            if (transformedBuf) fs.writeFileSync(destFile, transformedBuf);
+            else fs.copyFileSync(srcFile, destFile);
             nextFiles[rel] = srcHash;
             manifestDirty = true;
             skillFilesDirty = true;
@@ -361,7 +452,8 @@ export function runInstall(rawOpts = {}) {
         if (prevHash && destHash === prevHash) {
           if (!opts.dryRun) {
             ensureDir(path.dirname(destFile));
-            fs.copyFileSync(srcFile, destFile);
+            if (transformedBuf) fs.writeFileSync(destFile, transformedBuf);
+            else fs.copyFileSync(srcFile, destFile);
             nextFiles[rel] = srcHash;
             manifestDirty = true;
             skillFilesDirty = true;
@@ -394,6 +486,66 @@ export function runInstall(rawOpts = {}) {
         pReport.updated.push(skill.name);
       } else if (!skillHadConflict) {
         pReport.unchanged.push(skill.name);
+      }
+    }
+
+    // In syncOnly mode, safely prune tracked skills that were removed from canonical source
+    if (opts.syncOnly) {
+      const currentSkillNames = new Set(skills.map((s) => s.name));
+      for (const [oldSkillName, entry] of Object.entries(manifest.skills)) {
+        if (currentSkillNames.has(oldSkillName)) continue;
+        if (opts.category && entry.category !== opts.category) continue;
+        if (opts.skill && oldSkillName !== opts.skill) continue;
+        if (entry.mode !== "copy") {
+          pReport.notes.push(`Orphaned ${entry.mode} skill "${oldSkillName}" no longer exists in source; remove manually if desired.`);
+          continue;
+        }
+        const oldSkillDir = path.join(destRoot, oldSkillName);
+        if (!isPathInside(oldSkillDir, destRoot) || isSymlink(oldSkillDir) || isSymlink(destRoot)) {
+          pReport.skippedConflict.push({
+            skill: oldSkillName,
+            file: ".",
+            reason: "Orphaned skill path is unsafe or a symlink; refusing to delete.",
+          });
+          continue;
+        }
+        let orphanConflict = false;
+        const oldFiles = entry.files || {};
+        for (const [oldRel, oldHash] of Object.entries(oldFiles)) {
+          const oldFile = path.join(oldSkillDir, oldRel);
+          if (!isPathInside(oldFile, oldSkillDir) || isSymlink(oldFile)) {
+            orphanConflict = true;
+            pReport.skippedConflict.push({
+              skill: oldSkillName,
+              file: oldRel,
+              reason: "Orphaned skill file is unsafe or a symlink; keeping it.",
+            });
+            continue;
+          }
+          if (!exists(oldFile)) continue;
+          if (sha256File(oldFile) === oldHash) {
+            if (!opts.dryRun) fs.unlinkSync(oldFile);
+          } else {
+            orphanConflict = true;
+            pReport.skippedConflict.push({
+              skill: oldSkillName,
+              file: oldRel,
+              reason: "Skill was removed from source but file was modified locally; keeping destination file.",
+            });
+          }
+        }
+        if (!orphanConflict && !opts.dryRun) {
+          try {
+            if (exists(oldSkillDir) && listFilesRecursive(oldSkillDir).length === 0) {
+              fs.rmSync(oldSkillDir, { recursive: true, force: true });
+            }
+          } catch {
+            // Keep report clean if non-empty dir remains
+          }
+          delete manifest.skills[oldSkillName];
+          manifestDirty = true;
+          pReport.updated.push(`${oldSkillName} (removed)`);
+        }
       }
     }
 
@@ -435,6 +587,7 @@ Options:
   --category <id>          Install only skills in the specified category
   --skill <name>           Install only the named skill
   --mode <copy|symlink>    Install mode (default: copy)
+  --explicit-only          Inject disable-model-invocation: true in installed copies (where supported), keeping bstack-mode and dictation-intent active
   --dry-run                Preview actions without writing any files
   --json                   Output machine-readable JSON report
   --help, -h               Show this help message`);

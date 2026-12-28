@@ -81,3 +81,10 @@ test("regression: handles escaped backslash before comment, block scalars with #
 
   assert.throws(() => parseYaml("__proto__:\n  polluted: true\n"), /Forbidden YAML key/);
 });
+
+test("rejects trailing unconsumed content and unsupported YAML syntax", () => {
+  assert.throws(() => parseYaml("name: ok\n- stray-list-item\n"), /Unexpected trailing YAML content/);
+  assert.throws(() => parseYaml("allowed-tools: [Read, Bash]\n"), /Unsupported YAML syntax/);
+  assert.throws(() => parseYaml("anchor: &a val\n"), /Unsupported YAML syntax/);
+  assert.throws(() => parseYaml("description: |+\n  text\n"), /Unsupported YAML block scalar indicator/);
+});

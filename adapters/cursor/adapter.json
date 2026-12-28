@@ -10,6 +10,7 @@
   "supportsManualSlashInvocation": true,
   "supportedFrontmatterFields": ["name", "description", "license", "compatibility", "metadata"],
   "experimentalFrontmatterFields": ["allowed-tools"],
+  "proprietaryOptionalFields": ["disable-model-invocation"],
   "protectedEntries": [],
   "notes": "Cursor scans .cursor/skills (and cross-client .claude/skills and .codex/skills). Rules in .cursor/rules/*.mdc are separate from Agent Skills."
 }

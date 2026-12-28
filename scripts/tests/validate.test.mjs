@@ -20,7 +20,7 @@ test("validator catches duplicate skill names and broken Obsidian wikilinks", ()
   try {
     fs.cpSync(DEFAULT_REPO_ROOT, tmp, {
       recursive: true,
-      filter: (src) => !src.includes(`${path.sep}.git`),
+      filter: (src) => path.basename(src) !== ".git",
     });
 
     // Add duplicate skill name across two categories
@@ -39,6 +39,29 @@ test("validator catches duplicate skill names and broken Obsidian wikilinks", ()
     assert.equal(result.errors.some((e) => e.includes('Duplicate skill name "dup-skill"')), true);
     assert.equal(result.errors.some((e) => e.includes("Nonexistent Target Note")), true);
     assert.equal(result.errors.some((e) => e.includes("WrongFolder/Home")), true);
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test("validator catches broken local reference links and ignores code-block examples", () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "bstack-refs-"));
+  try {
+    fs.cpSync(DEFAULT_REPO_ROOT, tmp, {
+      recursive: true,
+      filter: (src) => path.basename(src) !== ".git",
+    });
+    const badSkill = path.join(tmp, "skills", "engineering", "bad-ref-skill");
+    fs.mkdirSync(badSkill, { recursive: true });
+    fs.writeFileSync(
+      path.join(badSkill, "SKILL.md"),
+      "---\nname: bad-ref-skill\ndescription: Checks local refs.\n---\nSee references/missing.md\n```\nreferences/ignored-in-code.md\n```\n"
+    );
+    const result = runValidation(tmp);
+    assert.equal(result.ok, false);
+    assert.equal(result.errors.some((e) => e.includes("references/missing.md")), true);
+    assert.equal(result.errors.some((e) => e.includes("references/ignored-in-code.md")), false);
+    assert.equal(result.stats.alwaysLoadedEstTokens > 0, true);
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }
