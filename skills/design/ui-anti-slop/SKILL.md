@@ -4,7 +4,7 @@ description: Strip AI UI clutter, lock semantic tokens with Light/Dark parity, e
 license: MIT
 metadata:
   author: Bstack
-  version: "1.2.0"
+  version: "1.3.0"
 ---
 
 # UI Anti-Slop
@@ -15,11 +15,12 @@ metadata:
 
 ## Core Rules
 1. **Identity Lock First**: Check for an existing `DESIGN.md` (or `.interface-design/system.md`) and existing tokens first so styles do not drift across sessions. If none exist, propose one minimal semantic token block (`--bg`, `--surface`, `--surface-elevated`, `--text`, `--text-muted`, `--border`, `--accent`, `--focus-ring`, plus semantic status `--success`/`--warning`/`--danger`/`--info` and radius/spacing scales) and a 3–5 line visual direction (tone, density, palette, typography) for greenfield or heavy redesigns. **Pause to ask** only when changing existing brand colors/accents or when a bold gradient/shape might be intentional branding.
-2. **Noise Budget**: Follow `references/slop-catalog.md` §2 as the single source of truth (1 primary accent, max 2 bordered nesting levels, no resting-card shadows, whitespace/tint over header/sidebar/dashboard dividers).
+2. **Noise & GPU Budget**: Follow `references/slop-catalog.md` §2 as the single source of truth (1 primary accent, max 2 bordered nesting levels, no resting-card shadows, whitespace/tint over header/sidebar/dashboard dividers, and avoid large/scrolling `backdrop-filter: blur(...)` or permanent `will-change` that strain lower-end hardware).
 3. **Radius Discipline**: No `rounded-full` / inflated bubble radii on cards, panels, or dialogs; reserve `rounded-full` for avatars, status dots, and compact pills/toggles (`<= 28px` height).
 4. **Light + Dark Parity**: Define every semantic token for **both** modes; never hardcode `#000000`/`#FFFFFF` (`bg-black`, `text-white`) on shared surfaces.
 5. **Hierarchy, Copy & Clean CSS**: 3-second scan order (`title -> primary action -> content`), clear heading scale, `tabular-nums` on metrics/tables, `60–75ch` prose cap, WCAG AA contrast in both themes (`4.5:1` body text, `3:1` large text & UI components), no emojis as UI icons, no cliché AI copy/fake names, and strip superseded CSS/`!important` left behind.
 6. **Bespoke Native-First Components (No Generic JS Widgets)**: Always craft your own clean, lightweight components styled with the project's semantic tokens instead of dropping in generic pre-built JavaScript UI kits or JS-driven styling/layout hacks. Prefer native HTML/CSS primitives (`<dialog>`, `<details>`, `popover`, CSS Grid/Flex, container queries, `:has()`, `:focus-visible`, CSS transitions) first; add JS only when real client state, async data, or keyboard edge cases genuinely require it.
+7. **One Fact, One Place (Zero Duplicate Metadata)**: Display each datum (timestamp, duration, score, status, ratio, title, count, file path) **once** per card, modal, or viewport region. Before finalizing any view, scan and strip repeated metadata pills/sub-labels (e.g., showing `25:00 - 25:38` in the header *and* `[25:00 - 25:38]` above the transcript). Repeat a fact only when it is separated across distinct tabs/views where the original is hidden.
 
 ## Workflow
 1. **Inspect** existing CSS variables, theme files, Tailwind config, and component primitives.

@@ -4,7 +4,7 @@ description: Automatically recall minimal context (L0-L2) from an Obsidian vault
 license: MIT
 metadata:
   author: Bstack
-  version: "1.1.0"
+  version: "1.2.0"
 ---
 
 # Obsidian Context Engineering
@@ -31,7 +31,7 @@ Maximize **relevant information per token**. Retrieve the smallest sufficient co
 ## Pre-Action Recall Gate (Preventing "AI Amnesia")
 
 Whenever the active workspace contains an Obsidian vault (e.g. `brain/`, `vault/`, `docs/vault/`, or a documented project vault path):
-- **Automatically check the vault BEFORE non-trivial actions** (planning, architecture, multi-file coding, refactoring, debugging, changing rules/config) to verify whether standing user rules, ADRs, constraints, or known gotchas already exist.
+- **Automatically check the vault BEFORE non-trivial actions** (planning, architecture, multi-file coding, refactoring, debugging, changing rules/config) to verify whether standing user rules, ADRs, constraints, or known gotchas already exist — including active matching entries in `Mistakes & Anti-Patterns.md` (or `Gotchas.md` / `Lessons Learned.md`) if present.
 - **Fast-path budget (<=3 reads):** First run zero-scan lookup when searching a topic (`node scripts/build-context-index.mjs <vault> --query "<topic>" --limit 5`), or read L0 (`Home.md` / `Project Context.md` / `Navigation Map.md`), then open **only** the 1–2 matching canonical notes (reading frontmatter + first 30 lines first before loading deep sections). Emit 1 short micro-trace line (`Obsidian: recalled <file(s)> (L0–L1) — <key rule or "aligned">`). Stop immediately once sufficient.
 - **Skip on trivial edits** (1–2 line typos or deterministic commands) so recall never wastes tokens.
 - **Surface rule conflicts before acting:** If a vault rule conflicts with the current request, flag it concisely before proceeding; if the user intentionally overrides it, hand off to `obsidian-knowledge-extractor` to update/supersede the vault note.

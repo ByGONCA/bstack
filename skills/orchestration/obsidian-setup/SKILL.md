@@ -4,7 +4,7 @@ description: Interactive, zero-destruction setup wizard (/obsidian-setup) to cre
 license: MIT
 metadata:
   author: Bstack
-  version: "1.1.0"
+  version: "1.2.0"
 ---
 
 # Obsidian Setup (`/obsidian-setup`)
@@ -57,7 +57,7 @@ Once approved, route each part to its owning skill (do not duplicate their inter
 - Vault structure, routing, `.gitignore`, `.obsidian/app.json` → `obsidian-vault-architect`.
 - Readable note templates / `.base` views → `obsidian-design-system`.
 - Typed YAML edges / `.canvas` architecture map (if requested) → `obsidian-graph-engine`.
-- Project Memory Hook (if approved) → append the concise 4-line recall + proactive-capture block to `AGENTS.md` pointing to the vault's L0 entry point.
+- Project Memory Hook (if approved) → append the concise 4-line recall + proactive-capture block to `AGENTS.md` pointing to the vault's L0 entry point, and optionally seed a lean `Mistakes & Anti-Patterns.md` ledger.
 
 ### 5. Verify & Hand Off
 Run `obsidian-vault-auditor` (`audit-vault.mjs <vault> --summary`) and emit a compact summary:

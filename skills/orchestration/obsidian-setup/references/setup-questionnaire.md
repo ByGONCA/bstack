@@ -13,7 +13,8 @@ Ask only the section matching the detected state. Keep questions brief and alway
    - **Full Bstack AI Architecture**: `00 - System/` (`Project Context.md`, `Navigation Map.md`, `Context Index.md`), ADRs, hybrid graph, `.base` views, and `.canvas` map.
    - **Minimal Starter**: Just `Home.md` + 2–3 folders you name.
 3. **Optional extras** *(multi-select)*
-   - *(Recommended)* Wire a 4-line **Project Memory Hook** in `AGENTS.md` so future chats automatically check the vault before non-trivial work and save standing user rules/decisions.
+   - *(Recommended)* Wire a 4-line **Project Memory Hook** in `AGENTS.md` so future chats automatically check the vault (and `Mistakes & Anti-Patterns.md`) before non-trivial work and save standing user rules/mistakes.
+   - *(Recommended)* Seed a lean `Mistakes & Anti-Patterns.md` ledger (15–20 active entries cap, `Don't / Do / Why / Check`).
    - Commit safe `.obsidian/app.json` + `.gitignore` volatile workspace state.
    - Seed typed YAML relations (`depends_on`, `decided_by`) + starter architecture `.canvas`.
    - Seed initial notes from this repo's existing `README.md` / `AGENTS.md` / architecture docs.
@@ -36,8 +37,8 @@ Ask only the section matching the detected state. Keep questions brief and alway
 
 ```markdown
 ## Obsidian Memory Loop (`<vault-path>/`)
-- **Before non-trivial actions**: Check `<vault-path>/Home.md` (L0) and only the 1–2 matching domain notes/ADRs (`obsidian-context-engineering`) for standing rules and constraints.
-- **During & after work**: Whenever the user states a standing rule/preference, corrects a mistake, or locks an architectural decision, proactively update the canonical note in `<vault-path>/` (`obsidian-knowledge-extractor`) and log 1 line (`Obsidian: updated <path> — <why>`).
+- **Before non-trivial actions**: Check `<vault-path>/Home.md` (L0) and only the 1–2 matching domain notes/ADRs plus active matching items in `Mistakes & Anti-Patterns.md` (`obsidian-context-engineering`).
+- **During & after work**: Save standing user rules/decisions to the canonical note, and reusable corrected AI mistakes to `Mistakes & Anti-Patterns.md` (`obsidian-knowledge-extractor`); log 1 line (`Obsidian: updated <path> — <why>`).
 ```
 
 ## Mandatory Dry-Run Plan Template (Wait for Approval Before Writing)

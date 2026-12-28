@@ -65,6 +65,10 @@ Load this reference when implementing or auditing animations with `ui-motion-cra
 |---|---|---|
 | Every card fades + slides up on scroll | Textbook AI template look; exhausts reader | Remove from routine cards; keep only key narrative moments |
 | Animating `width`, `height`, `top`, `left`, `margin` | Causes layout thrash and dropped frames | Switch to `transform` and `opacity` |
+| Animating `filter: blur()`, `backdrop-filter`, or heavy `box-shadow` on scroll/hover | Expensive GPU repaints; lags badly on integrated/mid-range GPUs | Keep blur static (or drop it) and cross-fade `opacity` on a pre-rendered layer |
+| Permanent `will-change: transform` on every card/row | Blows VRAM/layer memory and slows overall page rendering | Apply `will-change` only during active drag/transition and remove on end |
+| DOM read+write interleaved in `scroll`/`requestAnimationFrame` loops | Forced synchronous layout (jank/stutter) | Use CSS transitions, `IntersectionObserver`, or `{ passive: true }` + batched reads before writes |
+| Off-screen continuous animations/loops | Wastes CPU/battery even when user cannot see them | Pause animations outside viewport (`IntersectionObserver` / `animation-play-state: paused`) |
 | Rubbery overshoot / bounce on serious UI | Feels toy-like and unstable | Use damped `var(--ease-out)` or calm spring |
 | Exit slower than entrance (or missing exit) | UI feels sticky or abruptly broken | Make exits brisk (`~60–75%` of entrance duration); avoid unmounting React dialogs/drawers before exit finishes (or use CSS `@starting-style` + `transition-behavior: allow-discrete`) |
 | Locked keyframes on hover/click | Ignores rapid user input | Use cancellable CSS transitions / spring state |

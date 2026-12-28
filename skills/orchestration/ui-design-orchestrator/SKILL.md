@@ -4,7 +4,7 @@ description: Run the 4-stage Bstack UI pipeline (layout → anti-slop → alignm
 license: MIT
 metadata:
   author: Bstack
-  version: "1.1.0"
+  version: "1.2.0"
 ---
 
 # UI Design Orchestrator
@@ -17,10 +17,10 @@ metadata:
 
 ## Routing & Gates
 - **Full build / redesign**: Run `1 → 2 → 3 → 4` strictly in order. Never invoke Stage 3 before Stage 2 or Stage 4 before `Motion Gate: PASS`.
-- **Screenshot / URL study mode**: When asked to build from a screenshot or visual reference, extract *hierarchy, spacing rhythm, density, and visual structure* first — then map them to the app's **own** tokens and data (never copy third-party brand identity, copy, or mock data blindly).
+- **Screenshot / URL study mode**: When asked to draw inspiration from a reference app or screenshot without losing brand identity: (1) separate **structural patterns** (hierarchy, density, action grouping, micro-copy) from **identity** (colors, typography, branding, literal layout); (2) emit a quick 3-column table (`Adopt | Adapt to our tokens | Reject`) before coding; (3) implement chosen ideas as bespoke HTML/CSS-first components using the app's own tokens and data (never copying third-party identity, copy, or JS widgets).
 - **Single-concern task**: Invoke **only** the single owning skill (skip the pipeline).
 - **Clarify before guessing**: Pause with brief questions whenever backend/AI wiring is missing, screenshot intent is ambiguous, existing brand identity is at risk, shared seam heights would change across pages, or motion mode is unclear.
-- **Fresh-context review (full builds / major redesigns)**: Before final handoff on a full pipeline run, invoke `cold-review` (or an independent read-only subagent) focused solely on catching residual slop, dead controls, missing A11y basics, and contrast bugs — agents often miss these inside the same build context. When screenshots are available, also answer 3 art-direction questions and apply **1** targeted polish pass if needed: *(1) What looks most generic/AI-made? (2) Where is hierarchy weakest? (3) What single visual change lifts this from 7/10 to 9/10?*
+- **Fresh-context review (full builds / major redesigns)**: Before final handoff on a full pipeline run, invoke `cold-review` (or an independent read-only subagent) focused solely on catching residual slop, **duplicate metadata** (same fact shown 2+ times in one card/view), dead controls, missing A11y basics, and contrast bugs — agents often miss these inside the same build context. When screenshots are available, also answer 3 art-direction questions and apply **1** targeted polish pass if needed: *(1) What looks most generic/AI-made? (2) Where is hierarchy weakest? (3) What single visual change lifts this from 7/10 to 9/10?*
 
 ## Completion Report (Replaces Individual Stage Reports)
 When chained, emit **one** compact summary (lead with 1 micro-trace line: `UI pipeline: slop <b->a>, align <N deltas/static>, motion <PASS|skip>`):

@@ -39,6 +39,7 @@ Load this reference when auditing an interface with `ui-anti-slop`.
 | Emojis used as UI icons | Inconsistent across OS, amateur look | Single coherent icon set with uniform stroke weight |
 | Badge inflation (`NEW`, `PRO`, `AI`, `BETA` on everything) | Devalues real status badges | Show badges only for actionable, time-sensitive states |
 | Fake placeholder names ("John Doe", "Acme Corp", "Lorem ipsum") | Hides layout bugs with real-length text | Realistic varied lengths (short, medium, long) |
+| Duplicate metadata (same timestamp, duration, score, status, or ratio shown 2–4× in one card/view) | Clutters scan order and screams unedited assembly | **One fact, one place** — keep the clearest placement and delete redundant copies |
 
 ### E. Facade UX
 | Slop Pattern | Why It Hurts | Clean Replacement |
@@ -55,6 +56,7 @@ Load this reference when auditing an interface with `ui-anti-slop`.
 - **Resting card shadows**: `0` (shadows only for floating layers: modal, popover, dropdown, toast).
 - **`rounded-full` usage**: strictly avatars, status dots, and compact toggle thumbs/pills (`<= 28px` height).
 - **Structural dividers**: keep only where spacing/tint alone cannot clarify grouping.
+- **Metadata repetition**: max `1` visible instance of each fact (timestamp, score, duration, status, ratio, count) per card/modal/visible viewport region.
 
 ## 3. AI Slop Score Rubric (`0–10`, lower is cleaner)
 

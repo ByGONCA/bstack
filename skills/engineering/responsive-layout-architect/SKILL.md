@@ -4,7 +4,7 @@ description: Architect responsive app-shells (375px-1920px+), container-query si
 license: MIT
 metadata:
   author: Bstack
-  version: "1.2.0"
+  version: "1.3.0"
 ---
 
 # Responsive Layout Architect
@@ -16,7 +16,7 @@ metadata:
 ## Core Rules
 1. **Matrix Before CSS**: Draft the **Viewport × App-Shell State Matrix** (`375px` → `1920px+` × sidebar expanded/collapsed/drawer, right panel, modal) before writing layout styles.
 2. **Container-Aware Synchronization (CSS Before JS)**: Put `flex: 1; width: 100%; min-width: 0; container-type: inline-size;` (or `minmax(0, 1fr)` grid track) on workspace regions so cards/tables adapt to **workspace width** when sidebars toggle—not just window width. Use `clamp()` for fluid headings/spacing, cap ultrawide content with `max-width`, and prefer pure CSS (`container queries`, `grid`, `:has()`, `<details>`) over JS resize listeners or generic JS layout widgets.
-3. **Zero-Breakage & Engineering Checklist**: Enforce `scrollWidth <= clientWidth`, zero clipping/overlap, and apply `references/layout-state-matrix.md` §3 (extreme content +20–30% PT/i18n expansion, keyboard/A11y `Esc` + safe backdrop click, forms/destructive guards, image optimization + `aspect-ratio`/matching skeletons for zero-CLS, and lazy/code-split component loading).
+3. **Zero-Breakage, Progressive Loading & Performance Checklist**: Enforce `scrollWidth <= clientWidth`, zero clipping/overlap, and apply `references/layout-state-matrix.md` §3–§3.1 (extreme content +20–30% PT/i18n expansion, keyboard/A11y `Esc` + safe backdrop click, forms/destructive guards, image/video `preload="none"` + zero-CLS, lazy-mount/code-split heavy components, `content-visibility: auto` below the fold, pagination/virtualization at scale, GPU/blur restraint, and listener/URL cleanup).
 4. **Real App Wiring Gate (No Facade Components)**: Unless the user **explicitly** requests a static mockup (`EXPLICIT-MOCK`), inspect and wire every control, list, filter, and form to real routes, hooks, stores, APIs, and types (with `loading`/`empty`/`error` states)—no hidden hardcoded mock arrays or dead buttons.
 5. **Clarify Before Guessing**: If a required backend/AI integration is missing, **pause and ask** whether to (a) build/wire it now, (b) leave it guarded/disabled as `MISSING-BACKEND`, or (c) treat it as `EXPLICIT-MOCK`. If a prompt or screenshot leaves open what to keep vs. change, ask concise questions before coding.
 

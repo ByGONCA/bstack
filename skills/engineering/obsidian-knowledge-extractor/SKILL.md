@@ -4,7 +4,7 @@ description: Proactively capture durable knowledge, standing user rules/preferen
 license: MIT
 metadata:
   author: Bstack
-  version: "1.1.0"
+  version: "1.2.0"
 ---
 
 # Obsidian Knowledge Extractor
@@ -43,6 +43,7 @@ Preserve verified facts, decisions, root causes, and reusable patterns while kee
 
 - **Active Project Vault (inside current repo, e.g. `brain/`):** Update the canonical note **proactively** for additive rules, corrections, and verified decisions—then emit 1 short micro-trace line (`Obsidian: updated <path> — <why>`). Never interrupt the user to ask permission for routine additive updates.
 - **Superseding old rules:** If a new directive contradicts an existing vault rule, **update the canonical note in place** (or mark the old rule `superseded` with date) so the vault never holds two conflicting instructions.
+- **Mistakes & Anti-Patterns Ledger (`Mistakes & Anti-Patterns.md`):** When the user corrects a **reusable** AI mistake or resolves a recurring error, record it in **one** dedicated note (`Mistakes & Anti-Patterns.md`, or the vault's existing `Gotchas.md`/`Lessons Learned.md`) using the compact `Don't / Do / Why / Check` schema (`references/extraction-rules.md` §6). Cap active entries at `15–20`, never log one-off typos, and promote repeat mistakes (strike 2) into a deterministic test/lint/script marked `promoted-to-lint`.
 - **Require confirmation only for:** Promoting project knowledge into a Global/Personal vault, deleting notes, or restructuring folders.
 
 ## Shared Knowledge Contract

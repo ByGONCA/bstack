@@ -39,3 +39,21 @@ Before proposing an update to a Global Vault:
 ## 5. Immutable Raw Sources
 
 Never rewrite raw external source files (transcripts, clips, PDFs in `raw/` or `Sources/`). Distill insights into canonical synthesized notes and link back to the raw source for provenance.
+
+## 6. Mistakes & Anti-Patterns Ledger (`Mistakes & Anti-Patterns.md`)
+
+Keep recurring AI mistakes in **one** canonical file per project vault (reuse existing `Gotchas.md` / `Lessons Learned.md` if present). Use concrete, executable `Don't` vs `Do` entries — never vague diary prose:
+
+```markdown
+## [M-001] <Short mistake title>
+- **Date:** YYYY-MM-DD | **Area:** <domain> | **Status:** active | promoted-to-lint | archived
+- **Don't:** <exact banned pattern/mistake>
+- **Do:** <exact preferred pattern>
+- **Why:** <1-line symptom/impact>
+- **Check:** <test, lint, command, or manual gate>
+```
+
+**Anti-rot rules:**
+- Log only **reusable** patterns (never one-off typos or temporary env glitches).
+- Cap active entries at **15–20**; archive obsolete entries immediately.
+- **Strike 2 promotion:** If the same mistake happens twice despite being logged, promote it into a deterministic test, lint, or script and set `Status: promoted-to-lint`.
