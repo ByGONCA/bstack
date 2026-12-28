@@ -168,6 +168,11 @@ test("explicit-only injects disable-model-invocation only in installed copies fo
     assert.match(installedDemo, /^disable-model-invocation: true$/m);
     assert.doesNotMatch(canonicalDemo, /disable-model-invocation/);
     assert.doesNotMatch(installedRouter, /disable-model-invocation/);
+
+    // Plain sync preserves explicitOnly flag recorded in manifest
+    const synced = runInstall({ repoRoot: repo, platform: "cursor", dest, syncOnly: true });
+    assert.deepEqual(synced.platforms[0].updated, []);
+    assert.match(fs.readFileSync(path.join(dest, "demo-skill", "SKILL.md"), "utf8"), /^disable-model-invocation: true$/m);
   } finally {
     fs.rmSync(repo, { recursive: true, force: true });
     fs.rmSync(dest, { recursive: true, force: true });

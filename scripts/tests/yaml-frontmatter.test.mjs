@@ -88,3 +88,8 @@ test("rejects trailing unconsumed content and unsupported YAML syntax", () => {
   assert.throws(() => parseYaml("anchor: &a val\n"), /Unsupported YAML syntax/);
   assert.throws(() => parseYaml("description: |+\n  text\n"), /Unsupported YAML block scalar indicator/);
 });
+
+test("parses quoted list scalars containing colons as strings, not objects", () => {
+  const parsed = parseYaml('items:\n  - "foo: bar"\n  - \'baz: qux\'\n');
+  assert.deepEqual(parsed.items, ["foo: bar", "baz: qux"]);
+});

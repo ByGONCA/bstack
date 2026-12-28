@@ -108,6 +108,19 @@ function sha256Buffer(buf) {
   return crypto.createHash("sha256").update(buf).digest("hex");
 }
 
+function hasSymlinkSegment(rootDir, targetPath) {
+  const relPath = path.relative(rootDir, targetPath);
+  if (!relPath || relPath.startsWith("..")) return false;
+  let current = rootDir;
+  if (isSymlink(current)) return true;
+  for (const part of relPath.split(path.sep)) {
+    if (!part) continue;
+    current = path.join(current, part);
+    if (isSymlink(current)) return true;
+  }
+  return false;
+}
+
 export function runInstall(rawOpts = {}) {
   const opts = {
     platform: null,
@@ -190,7 +203,7 @@ export function runInstall(rawOpts = {}) {
       notes: [],
     };
 
-    if (skills.length === 0) {
+    if (skills.length === 0 && !opts.syncOnly) {
       pReport.notes.push("No matching native skills found in canonical skills/ directory.");
       report.platforms.push(pReport);
       continue;
@@ -210,7 +223,7 @@ export function runInstall(rawOpts = {}) {
       ? skills.filter((s) => Boolean(manifest.skills[s.name]))
       : skills;
 
-    if (opts.syncOnly && selectedSkills.length === 0) {
+    if (opts.syncOnly && selectedSkills.length === 0 && Object.keys(manifest.skills).length === 0) {
       pReport.notes.push("No previously installed Bstack skills recorded in manifest to sync.");
       report.platforms.push(pReport);
       continue;
@@ -305,19 +318,6 @@ export function runInstall(rawOpts = {}) {
       }
 
       // Copy mode with SHA-256 baseline conflict detection & symlink safety
-      function hasSymlinkSegment(rootDir, targetPath) {
-        const relPath = path.relative(rootDir, targetPath);
-        if (!relPath || relPath.startsWith("..")) return false;
-        let current = rootDir;
-        if (isSymlink(current)) return true;
-        for (const part of relPath.split(path.sep)) {
-          if (!part) continue;
-          current = path.join(current, part);
-          if (isSymlink(current)) return true;
-        }
-        return false;
-      }
-
       if (isSymlink(destRoot)) {
         pReport.errors.push(`Destination root is a symlink; refusing to write through it in copy mode: ${destRoot}`);
         continue;
@@ -336,8 +336,9 @@ export function runInstall(rawOpts = {}) {
       const recordedFiles = manifest.skills[skill.name]?.files || {};
       const nextFiles = { ...recordedFiles };
       const supportsDisableModelInv = (platform.adapter?.proprietaryOptionalFields || []).includes("disable-model-invocation");
+      const effectiveExplicitOnly = opts.explicitOnly || (opts.syncOnly && Boolean(manifest.skills[skill.name]?.explicitOnly));
       const shouldInjectExplicitOnly =
-        opts.explicitOnly &&
+        effectiveExplicitOnly &&
         supportsDisableModelInv &&
         !MODEL_INVOCABLE_ALLOWLIST.has(skill.name);
       if (opts.explicitOnly && !supportsDisableModelInv && !pReport.notes.some((n) => n.includes("disable-model-invocation"))) {
@@ -473,7 +474,12 @@ export function runInstall(rawOpts = {}) {
 
       if (!opts.dryRun && (skillAction !== "unchanged" || skillFilesDirty || !manifest.skills[skill.name])) {
         if (!skillHadConflict || Object.keys(nextFiles).length > 0) {
-          manifest.skills[skill.name] = { category: skill.category, mode: "copy", files: nextFiles };
+          manifest.skills[skill.name] = {
+            category: skill.category,
+            mode: "copy",
+            ...(shouldInjectExplicitOnly ? { explicitOnly: true } : {}),
+            files: nextFiles,
+          };
           manifestDirty = true;
         }
       }
@@ -513,12 +519,12 @@ export function runInstall(rawOpts = {}) {
         const oldFiles = entry.files || {};
         for (const [oldRel, oldHash] of Object.entries(oldFiles)) {
           const oldFile = path.join(oldSkillDir, oldRel);
-          if (!isPathInside(oldFile, oldSkillDir) || isSymlink(oldFile)) {
+          if (!isPathInside(oldFile, oldSkillDir) || hasSymlinkSegment(destRoot, oldFile)) {
             orphanConflict = true;
             pReport.skippedConflict.push({
               skill: oldSkillName,
               file: oldRel,
-              reason: "Orphaned skill file is unsafe or a symlink; keeping it.",
+              reason: "Orphaned skill file path is unsafe or traverses a symlink; keeping it.",
             });
             continue;
           }
@@ -534,16 +540,18 @@ export function runInstall(rawOpts = {}) {
             });
           }
         }
-        if (!orphanConflict && !opts.dryRun) {
-          try {
-            if (exists(oldSkillDir) && listFilesRecursive(oldSkillDir).length === 0) {
-              fs.rmSync(oldSkillDir, { recursive: true, force: true });
+        if (!orphanConflict) {
+          if (!opts.dryRun) {
+            try {
+              if (exists(oldSkillDir) && fs.readdirSync(oldSkillDir).length === 0) {
+                fs.rmSync(oldSkillDir, { recursive: true, force: true });
+              }
+            } catch {
+              // Keep report clean if non-empty dir remains
             }
-          } catch {
-            // Keep report clean if non-empty dir remains
+            delete manifest.skills[oldSkillName];
+            manifestDirty = true;
           }
-          delete manifest.skills[oldSkillName];
-          manifestDirty = true;
           pReport.updated.push(`${oldSkillName} (removed)`);
         }
       }

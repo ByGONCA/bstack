@@ -105,11 +105,15 @@ for (const rel of mdFiles) {
   const fmErr = checkFrontmatter(raw);
   if (fmErr) malformedFrontmatter.push({ file: rel, error: fmErr });
 
+  // Strip code blocks & inline code before path/link scanning
+  const cleaned = stripCode(raw);
+
   // Backtick .md path check for Navigation Map & Context Index
   if (/navigation map\.md$|context index\.md$/i.test(rel)) {
+    const fencedStripped = raw.replace(/```[\s\S]*?```/g, "");
     const pathRe = /`([^`\r\n]+\.md)`/g;
     let pm;
-    while ((pm = pathRe.exec(raw)) !== null) {
+    while ((pm = pathRe.exec(fencedStripped)) !== null) {
       const target = pm[1].trim();
       if (target.includes("*") || target.includes("<") || target.includes("example")) continue;
       const resolvedNav = path.resolve(vaultRoot, target);
@@ -120,12 +124,11 @@ for (const rel of mdFiles) {
   }
 
   // Wikilink resolution (ignoring code blocks & inline code)
-  const cleaned = stripCode(raw);
   const linkRe = /\[\[([^\]]+)\]\]/g;
   let m;
   while ((m = linkRe.exec(cleaned)) !== null) {
     linksChecked++;
-    const targetRaw = m[1].split("|")[0].split("#")[0].trim();
+    const targetRaw = m[1].split("|")[0].replace(/\\$/, "").split("#")[0].trim();
     if (!targetRaw) continue;
     const norm = targetRaw.replace(/\\/g, "/").replace(/\.md$/i, "").toLowerCase();
     const resolved = byRel.get(norm) || (!norm.includes("/") ? (byBase.get(norm) || [])[0] : null);

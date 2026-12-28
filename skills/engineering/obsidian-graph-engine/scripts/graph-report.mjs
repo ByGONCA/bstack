@@ -49,16 +49,16 @@ function extractTypedRelations(raw) {
     if (keyMatch && RELATION_KEYS.includes(keyMatch[1])) {
       currentKey = keyMatch[1];
       const rest = keyMatch[2].trim();
-      const inline = [...rest.matchAll(/\[\[([^\]]+)\]\]/g)].map((m) => m[1].split("|")[0].split("#")[0].trim());
+      const inline = [...rest.matchAll(/\[\[([^\]]+)\]\]/g)].map((m) => m[1].split("|")[0].replace(/\\$/, "").split("#")[0].trim());
       rels[currentKey] = inline;
       continue;
     }
-    if (currentKey && /^\s+-\s+/.test(line)) {
+    if (currentKey && /^\s*-\s+/.test(line)) {
       const m = line.match(/\[\[([^\]]+)\]\]/);
-      if (m) rels[currentKey].push(m[1].split("|")[0].split("#")[0].trim());
+      if (m) rels[currentKey].push(m[1].split("|")[0].replace(/\\$/, "").split("#")[0].trim());
       continue;
     }
-    if (line.trim() !== "" && !/^\s+-\s+/.test(line)) currentKey = null;
+    if (line.trim() !== "" && !/^\s*-\s+/.test(line)) currentKey = null;
   }
   return rels;
 }
@@ -104,7 +104,7 @@ for (const rel of mdFiles) {
   const re = /\[\[([^\]]+)\]\]/g;
   let m;
   while ((m = re.exec(cleaned)) !== null) {
-    const targetName = m[1].split("|")[0].split("#")[0].trim();
+    const targetName = m[1].split("|")[0].replace(/\\$/, "").split("#")[0].trim();
     const target = targetName ? resolve(targetName) : null;
     if (target && target !== rel) {
       if (!outbound.get(rel).has(target)) {

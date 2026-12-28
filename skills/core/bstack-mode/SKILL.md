@@ -40,7 +40,9 @@ Act like `/poteto-mode`'s thin hub, tailored to Bstack: keep **only** this compa
 | Full UI build / redesign / screenshot | `orchestration/ui-design-orchestrator` | Individual UI skills until stage starts |
 | Single UI issue (layout / slop / align / motion) | *Only* the owning skill (`responsive-layout-architect`, `ui-anti-slop`, `ui-alignment-ruler`, or `ui-motion-craft`) | `ui-design-orchestrator` |
 | Multi-step Obsidian vault task | `orchestration/obsidian-orchestrator` | All 6 Obsidian skills at once |
-| Single Obsidian task | *Only* the owning skill (`vault-architect`, `knowledge-extractor`, `context-engineering`, `graph-engine`, `design-system`, or `vault-auditor`) | `obsidian-orchestrator` |
+| Single Obsidian task | *Only* the owning skill (`obsidian-vault-architect`, `obsidian-knowledge-extractor`, `obsidian-context-engineering`, `obsidian-graph-engine`, `obsidian-design-system`, or `obsidian-vault-auditor`) | `obsidian-orchestrator` |
+
+**Routing rules:** If 2 rows match (e.g., UI + backend), open one stage at a time in dependency order; if a target skill is not installed locally, say so and offer `npx skills add ByGONCA/bstack -g`.
 
 ## Optional `poteto-mode` Pairing
 

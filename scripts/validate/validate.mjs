@@ -263,7 +263,7 @@ export function runValidation(repoRoot = DEFAULT_REPO_ROOT) {
       let match;
       while ((match = re.exec(raw)) !== null) {
         totalLinks++;
-        const targetRaw = match[1].split("|")[0].split("#")[0].trim();
+        const targetRaw = match[1].split("|")[0].replace(/\\$/, "").split("#")[0].trim();
         if (!targetRaw) continue;
         const normalized = targetRaw.replace(/\\/g, "/").replace(/\.md$/i, "").toLowerCase();
         const foundExact = notes.byRelNoExt.has(normalized);

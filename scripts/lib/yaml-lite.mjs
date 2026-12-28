@@ -84,6 +84,7 @@ function parseScalar(raw) {
 }
 
 function parseKeyValue(content) {
+  if (content.startsWith('"') || content.startsWith("'")) return null;
   const idx = content.indexOf(":");
   if (idx === -1) return null;
   const key = content.slice(0, idx).trim();

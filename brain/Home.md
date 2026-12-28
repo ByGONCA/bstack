@@ -54,4 +54,4 @@ Give the owner a single, platform-independent, versioned source of truth for reu
 
 ## Next Step
 
-Run live A/B behavioral evaluations against the planned suites in `evaluations/test-cases/` (or install the 7 Obsidian skills locally via `node scripts/install/install.mjs --platform antigravity`) and push `0.4.0` to `ByGONCA/bstack` when ready.
+Run live A/B behavioral evaluations against the planned suites in `evaluations/test-cases/` (or install all 22 skills globally via `npx skills add ByGONCA/bstack -g`).

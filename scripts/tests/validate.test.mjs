@@ -4,6 +4,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { runValidation } from "../validate/validate.mjs";
+import { renderRegistry } from "../sync/gen-registry.mjs";
 import { DEFAULT_REPO_ROOT } from "../lib/config.mjs";
 
 test("real Bstack repository passes full validation with zero errors", () => {
@@ -65,4 +66,11 @@ test("validator catches broken local reference links and ignores code-block exam
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }
+});
+
+test("gen-registry renders all native skills instead of 0", () => {
+  const md = renderRegistry(DEFAULT_REPO_ROOT);
+  assert.match(md, /## Native Skills \(22\)/);
+  assert.match(md, /`bstack-mode`/);
+  assert.match(md, /`ship-guard`/);
 });

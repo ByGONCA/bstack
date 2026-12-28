@@ -17,7 +17,8 @@ function escapeCell(text) {
 
 export function renderRegistry(repoRoot = DEFAULT_REPO_ROOT) {
   const config = loadConfig(repoRoot);
-  const skills = discoverSkills(repoRoot, config.categories.categories || []);
+  const categories = Array.isArray(config.categories) ? config.categories : [];
+  const skills = discoverSkills(repoRoot, categories);
   const sorted = [...skills]
     .filter((s) => s.hasSkillMd && !s.frontmatter?.error && s.frontmatter?.data?.name)
     .sort((a, b) => {
