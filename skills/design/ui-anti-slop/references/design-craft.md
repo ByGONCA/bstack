@@ -25,8 +25,9 @@ Typography carries most of the perceived quality of a screen:
 - **Default to left-aligned**: Left-align page titles, section headers, and body copy by default for crisp visual anchoring and fast scanning. Reserve `text-center` strictly for rare intentional moments (a short single-line hero/CTA band, empty state, or confirmation modal) — never default-center entire pages or multi-line paragraphs.
 - **One hero per viewport**: Exactly one region gets maximum contrast, scale, or primary button weight; everything else steps back visually.
 - **Separate canvas width from prose measure**: Let app workspaces, grids, tables, and visual sections breathe across the viewport width with clean outer gutters (avoid trapping everything in a narrow centered `max-w-2xl`/`max-w-3xl` strip). Keep only *long-form reading prose* capped at `60–75ch`, aligned inside that wider layout.
-- **Break lazy symmetry**: Avoid repeating identical centered stacks or uniform `3×3` card grids. Use intentional asymmetry (e.g., `2/3` primary work area + `1/3` context rail, or one dominant tile leading a compact bento).
-- **Real data over decorative chrome**: Let real metrics, content, or product previews carry the visual interest instead of filler illustrations or glowing mock frames.
+- **Break lazy symmetry**: Avoid repeating identical centered stacks or uniform `3×3` / `3×2` floating card grids. Use intentional asymmetry (e.g., `2/3` primary work area + `1/3` context rail, or one dominant tile leading a compact bento).
+- **Unify related blocks (no floating box soup)**: When multiple items belong to the same group (feature grid, pricing tiers, onboarding stepper, checklist, FAQ), connect them structurally — use a **shared `1px` hairline grid** (single outer frame + collapsed inner seams), a **single inline stepper bar**, a **native `<details>` list**, or **open borderless columns** with spacing. Never float 3–7 separate bordered rectangles with gaps between them.
+- **Real data over decorative chrome**: Let real metrics, content, or real product screenshots carry the visual interest instead of filler illustrations, `✨` sparkle icons, or fake macOS wireframe frames.
 
 ## 4. Hand-Crafted Product Details
 
